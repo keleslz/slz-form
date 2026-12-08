@@ -1,6 +1,6 @@
-import { isUsernameAvailable } from "../../api/check-username-availability";
+import { isUsernameAvailable } from "@api/check-username-availability";
 import { IValidator, type ValidationReport } from "slz-form";
-import { USERNAME_TAKEN, validateUsernameFormat } from "../../validation";
+import { USERNAME_TAKEN, validateUsernameFormat } from "@validation";
 
 /**
  * Règle asynchrone : le format d'abord, l'appel réseau seulement s'il passe.

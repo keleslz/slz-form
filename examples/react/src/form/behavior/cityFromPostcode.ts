@@ -1,4 +1,4 @@
-import { fetchCityByPostcode } from "../../api/fetch-city-by-postcode";
+import { fetchCityByPostcode } from "@api/fetch-city-by-postcode";
 import { lookup } from "../car-configuration-form";
 
 /**

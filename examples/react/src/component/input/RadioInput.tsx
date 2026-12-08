@@ -1,4 +1,4 @@
-import type { Option } from "../../../api/types";
+import type { Option } from "@api/types";
 
 export interface RadioInputProps {
     name: string;

@@ -1,6 +1,6 @@
-import { useField } from "../../../form/car-configuration-form";
-import { FieldShell } from "../../shared/FieldShell";
-import { RadioInput } from "../../shared/input";
+import { useField } from "@form/car-configuration-form";
+import { FieldShell } from "@component/FieldShell";
+import { RadioInput } from "@component/input";
 import { REQUIRED_MESSAGE, shellId, type PlainFieldsOfType, type SlzFieldProps } from "./props";
 
 /**

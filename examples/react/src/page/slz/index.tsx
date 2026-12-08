@@ -7,7 +7,7 @@ import {
     modelOptions,
     onlyWhenBrandIsOther,
     packOptions,
-} from "../../form/behavior";
+} from "@form/behavior";
 import { DebouncedValidator } from "slz-form";
 import {
     ConsentValidator,
@@ -19,9 +19,9 @@ import {
     SelectionCountValidator,
     TimeWindowValidator,
     UsernameValidator,
-} from "../../form/validator";
-import { DebugOverlay } from "../shared/DebugOverlay";
-import { FUEL_OPTIONS } from "../shared/fuelOptions";
+} from "@form/validator";
+import { DebugOverlay } from "@component/DebugOverlay";
+import { FUEL_OPTIONS } from "../fuelOptions";
 import {
     CheckboxField,
     DateField,

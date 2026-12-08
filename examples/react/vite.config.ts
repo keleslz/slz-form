@@ -15,6 +15,9 @@ export default defineConfig({
             "slz-react-form": source("../../packages/react-form/src/index.ts"),
             "slz-form": source("../../packages/form/src/index.ts"),
         },
+        // `@api`, `@component`, `@form`, `@page`, `@validation`: one alias per
+        // top-level folder of `src`, declared once in tsconfig `paths`.
+        tsconfigPaths: true,
         // A single copy of each: two copies of React break hooks, and two copies of
         // slz-form break the `instanceof BehaviorState` check inside the engine.
         dedupe: ["react", "react-dom", "slz-form"],

@@ -1,5 +1,5 @@
-import { useForm } from "../../form/car-configuration-form";
-import { countRender } from "../shared/renderCounter";
+import { useForm } from "@form/car-configuration-form";
+import { countRender } from "@component/renderCounter";
 
 /**
  * The only piece of this tab subscribed to the whole form. Fields never are,

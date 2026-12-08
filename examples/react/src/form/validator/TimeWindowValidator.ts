@@ -1,5 +1,5 @@
 import { IValidator, type ValidationReport } from "slz-form";
-import { validateTimeWindow, type Rule } from "../../validation";
+import { validateTimeWindow, type Rule } from "@validation";
 
 export class TimeWindowValidator extends IValidator<string> {
     private readonly rule: Rule<string>;

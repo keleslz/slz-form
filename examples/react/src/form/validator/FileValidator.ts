@@ -1,5 +1,5 @@
 import { IValidator, type ValidationReport } from "slz-form";
-import { validateFile, type Rule } from "../../validation";
+import { validateFile, type Rule } from "@validation";
 
 export class FileValidator extends IValidator<File> {
     private readonly rule: Rule<File>;

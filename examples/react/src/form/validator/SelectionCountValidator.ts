@@ -1,5 +1,5 @@
 import { IValidator, type ValidationReport } from "slz-form";
-import { validateMaxSelection, type Rule } from "../../validation";
+import { validateMaxSelection, type Rule } from "@validation";
 
 export class SelectionCountValidator extends IValidator<string[]> {
     private readonly rule: Rule<string[]>;
