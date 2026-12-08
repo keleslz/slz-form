@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { Option } from "../../../api/types";
+import type { Option } from "@/api/types";
 
 export type TextKind = "text" | "email" | "tel" | "password";
 

@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Tabs, type TabDefinition } from "./shared/Tabs";
+import { Tabs, type TabDefinition } from "@/component/Tabs";
 import { SlzCarForm } from "./slz";
 import { UseStateCarForm } from "./usestate";
-import "./shared/layout.css";
+import "./layout.css";
 
 const TABS: readonly TabDefinition[] = [
     { id: "slz", label: "slz-form", caption: "moteur" },

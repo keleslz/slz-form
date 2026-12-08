@@ -8,7 +8,8 @@
     // resolve the same files Vite aliases at dev time.
     "paths": {
       "slz-form": ["../../packages/form/src/index.ts"],
-      "slz-react-form": ["../../packages/react-form/src/index.ts"]
+      "slz-react-form": ["../../packages/react-form/src/index.ts"],
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src", "vite.config.ts"]

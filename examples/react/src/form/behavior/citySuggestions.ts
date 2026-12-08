@@ -1,4 +1,4 @@
-import { searchCities } from "../../api/search-cities";
+import { searchCities } from "@/api/search-cities";
 import { suggest } from "../car-configuration-form";
 
 /**

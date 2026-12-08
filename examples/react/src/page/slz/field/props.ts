@@ -1,5 +1,5 @@
 import type { FieldOption, IBehavior, IValidator, MetaOf, OptionValueOf, ValueOf } from "slz-form";
-import type { CarFields } from "../../../form/car-configuration-form";
+import type { CarFields } from "@/form/car-configuration-form";
 
 /** Les champs du formulaire dont la valeur est du type demandé. */
 export type FieldsOfType<V> = {

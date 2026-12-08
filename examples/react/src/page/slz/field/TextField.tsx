@@ -1,6 +1,6 @@
-import { useField } from "../../../form/car-configuration-form";
-import { FieldShell } from "../../shared/FieldShell";
-import { TextInput, type TextKind } from "../../shared/input";
+import { useField } from "@/form/car-configuration-form";
+import { FieldShell } from "@/component/FieldShell";
+import { TextInput, type TextKind } from "@/component/input";
 import { REQUIRED_MESSAGE, shellId, type FieldsOfType, type SlzFieldProps } from "./props";
 
 export function TextField(

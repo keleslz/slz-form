@@ -1,6 +1,6 @@
-import { useField } from "../../../form/car-configuration-form";
-import { FieldShell } from "../../shared/FieldShell";
-import { NumberInput } from "../../shared/input";
+import { useField } from "@/form/car-configuration-form";
+import { FieldShell } from "@/component/FieldShell";
+import { NumberInput } from "@/component/input";
 import { REQUIRED_MESSAGE, shellId, type FieldsOfType, type SlzFieldProps } from "./props";
 
 export function NumberField(

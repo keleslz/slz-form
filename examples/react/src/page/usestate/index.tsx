@@ -8,19 +8,19 @@
 // renders the same form, triggers zero.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { isPlateAvailable } from "../../api/check-plate-availability";
-import { isUsernameAvailable } from "../../api/check-username-availability";
-import { fetchCityByPostcode } from "../../api/fetch-city-by-postcode";
-import { searchCities } from "../../api/search-cities";
-import { fetchBrands } from "../../api/fetch-brands";
-import { fetchCustomerReference } from "../../api/fetch-customer-reference";
-import { fetchModels } from "../../api/fetch-models";
-import { fetchOptionPacks } from "../../api/fetch-option-packs";
-import type { Option } from "../../api/types";
-import { PLATE_TAKEN, USERNAME_TAKEN, validatePlateFormat, validateUsernameFormat } from "../../validation";
-import { DebugOverlay } from "../shared/DebugOverlay";
-import { FieldShell } from "../shared/FieldShell";
-import { FUEL_OPTIONS } from "../shared/fuelOptions";
+import { isPlateAvailable } from "@/api/check-plate-availability";
+import { isUsernameAvailable } from "@/api/check-username-availability";
+import { fetchCityByPostcode } from "@/api/fetch-city-by-postcode";
+import { searchCities } from "@/api/search-cities";
+import { fetchBrands } from "@/api/fetch-brands";
+import { fetchCustomerReference } from "@/api/fetch-customer-reference";
+import { fetchModels } from "@/api/fetch-models";
+import { fetchOptionPacks } from "@/api/fetch-option-packs";
+import type { Option } from "@/api/types";
+import { PLATE_TAKEN, USERNAME_TAKEN, validatePlateFormat, validateUsernameFormat } from "@/validation";
+import { DebugOverlay } from "@/component/DebugOverlay";
+import { FieldShell } from "@/component/FieldShell";
+import { FUEL_OPTIONS } from "../fuelOptions";
 import {
     CheckboxInput,
     DateInput,
@@ -31,8 +31,8 @@ import {
     SelectInput,
     TextAreaInput,
     TextInput,
-} from "../shared/input";
-import { countRender } from "../shared/renderCounter";
+} from "@/component/input";
+import { countRender } from "@/component/renderCounter";
 import { FormDebug } from "./FormDebug";
 import { validateAll } from "./validate";
 import { INITIAL_VALUES, type FieldName, type Values } from "./values";

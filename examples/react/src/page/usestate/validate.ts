@@ -10,7 +10,7 @@ import {
     validateRange,
     validateTimeWindow,
     validateUsernameFormat,
-} from "../../validation";
+} from "@/validation";
 import { REQUIRED_FIELDS, type FieldName, type Values } from "./values";
 
 export type Errors = Partial<Record<FieldName, string>>;

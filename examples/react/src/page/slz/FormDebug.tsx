@@ -1,6 +1,6 @@
-import { useForm } from "../../form/car-configuration-form";
-import { cityLookupCalls } from "../../api/fetch-city-by-postcode";
-import { usernameCheckCalls } from "../../api/check-username-availability";
+import { useForm } from "@/form/car-configuration-form";
+import { cityLookupCalls } from "@/api/fetch-city-by-postcode";
+import { usernameCheckCalls } from "@/api/check-username-availability";
 
 function display(value: unknown): string {
     if (value instanceof File) {

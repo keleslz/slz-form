@@ -1,5 +1,5 @@
 import { IValidator, type ValidationReport } from "slz-form";
-import { validateEmail } from "../../validation";
+import { validateEmail } from "@/validation";
 
 export class EmailValidator extends IValidator<string> {
     protected validate(value: string, report: ValidationReport): void {
