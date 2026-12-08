@@ -1,4 +1,4 @@
-import { fetchBrands } from "@api/fetch-brands";
+import { fetchBrands } from "@/api/fetch-brands";
 import { loadOptions } from "../car-configuration-form";
 
 /** Le meta conserve l'enregistrement brut : plus rien ne se perd en route. */

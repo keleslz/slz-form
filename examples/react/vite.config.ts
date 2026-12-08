@@ -15,8 +15,8 @@ export default defineConfig({
             "slz-react-form": source("../../packages/react-form/src/index.ts"),
             "slz-form": source("../../packages/form/src/index.ts"),
         },
-        // `@api`, `@component`, `@form`, `@page`, `@validation`: one alias per
-        // top-level folder of `src`, declared once in tsconfig `paths`.
+        // `@/` is the root of `src`, declared once in tsconfig `paths`. Imports that
+        // cross a top-level folder use it; imports inside a folder stay relative.
         tsconfigPaths: true,
         // A single copy of each: two copies of React break hooks, and two copies of
         // slz-form break the `instanceof BehaviorState` check inside the engine.

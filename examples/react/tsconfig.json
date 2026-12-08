@@ -9,14 +9,7 @@
     "paths": {
       "slz-form": ["../../packages/form/src/index.ts"],
       "slz-react-form": ["../../packages/react-form/src/index.ts"],
-      "@api/*": ["./src/api/*"],
-      "@component/*": ["./src/component/*"],
-      "@form": ["./src/form/index.ts"],
-      "@form/*": ["./src/form/*"],
-      "@page": ["./src/page/index.tsx"],
-      "@page/*": ["./src/page/*"],
-      "@validation": ["./src/validation/index.ts"],
-      "@validation/*": ["./src/validation/*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src", "vite.config.ts"]

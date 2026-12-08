@@ -1,6 +1,6 @@
-import { isPlateAvailable } from "@api/check-plate-availability";
+import { isPlateAvailable } from "@/api/check-plate-availability";
 import { IValidator, type ValidationReport } from "slz-form";
-import { PLATE_TAKEN, validatePlateFormat } from "@validation";
+import { PLATE_TAKEN, validatePlateFormat } from "@/validation";
 
 /** Async: the field carries `loading` on the activity axis while this resolves. */
 export class PlateValidator extends IValidator<string> {

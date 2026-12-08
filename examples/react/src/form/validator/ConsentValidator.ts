@@ -1,5 +1,5 @@
 import { IValidator, type ValidationReport } from "slz-form";
-import { validateConsent } from "@validation";
+import { validateConsent } from "@/validation";
 
 export class ConsentValidator extends IValidator<boolean> {
     protected validate(value: boolean, report: ValidationReport): void {

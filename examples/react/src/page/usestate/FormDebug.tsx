@@ -1,5 +1,5 @@
-import { usernameCheckCalls } from "@api/check-username-availability";
-import { cityLookupCalls } from "@api/fetch-city-by-postcode";
+import { usernameCheckCalls } from "@/api/check-username-availability";
+import { cityLookupCalls } from "@/api/fetch-city-by-postcode";
 import type { Errors } from "./validate";
 import type { FieldName, Values } from "./values";
 

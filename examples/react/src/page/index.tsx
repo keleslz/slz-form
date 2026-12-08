@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Tabs, type TabDefinition } from "@component/Tabs";
+import { Tabs, type TabDefinition } from "@/component/Tabs";
 import { SlzCarForm } from "./slz";
 import { UseStateCarForm } from "./usestate";
 import "./layout.css";

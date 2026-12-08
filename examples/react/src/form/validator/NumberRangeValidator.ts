@@ -1,5 +1,5 @@
 import { IValidator, type ValidationReport } from "slz-form";
-import { validateRange, type Rule } from "@validation";
+import { validateRange, type Rule } from "@/validation";
 
 export class NumberRangeValidator extends IValidator<number> {
     private readonly rule: Rule<number>;
