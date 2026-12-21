@@ -1,7 +1,5 @@
 import { listDealerships } from "@/api";
-import { orderBehaviors } from "../orderBehaviors";
-
-const { loadOptions } = orderBehaviors;
+import { loadOptions } from "../orderBehaviors";
 
 /** La concession ouverte par la commande en cours n'est pas éligible (B43). */
 export const loadDealershipOptions = loadOptions({

@@ -1,7 +1,5 @@
 import { searchDealers } from "@/api";
-import { orderBehaviors } from "../orderBehaviors";
-
-const { suggest } = orderBehaviors;
+import { suggest } from "../orderBehaviors";
 
 /** Annuaire externe par nom : 2 caractères minimum, debounce, frappe jamais bloquée (B36–B39). */
 export const suggestDealers = suggest({

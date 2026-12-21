@@ -1,9 +1,8 @@
 import { listCurrencies } from "@/api";
 import { type VehicleOrderFields } from "../fields";
-import { orderBehaviors } from "../orderBehaviors";
+import { watched } from "../orderBehaviors";
 import { extraBehaviorsFor } from "./extraBehaviorsFor";
 
-const { watched } = orderBehaviors;
 const { loadOptionsThen } = extraBehaviorsFor<VehicleOrderFields>();
 
 /** La devise par défaut ne s'applique que si le champ est vide : en édition, la devise enregistrée n'est pas écrasée (B33). */

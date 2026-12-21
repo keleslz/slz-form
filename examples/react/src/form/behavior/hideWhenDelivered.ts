@@ -1,6 +1,4 @@
-import { orderBehaviors } from "../orderBehaviors";
-
-const { hideWhen } = orderBehaviors;
+import { hideWhen } from "../orderBehaviors";
 
 /** Masqué une fois la commande livrée, et pour le stagiaire. */
 export const hideWhenDelivered = hideWhen({

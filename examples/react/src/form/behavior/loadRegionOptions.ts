@@ -1,7 +1,5 @@
 import { listRegions } from "@/api";
-import { orderBehaviors } from "../orderBehaviors";
-
-const { loadOptions } = orderBehaviors;
+import { loadOptions } from "../orderBehaviors";
 
 /** Les régions du pays de livraison, rechargées quand il change. */
 export const loadRegionOptions = loadOptions({

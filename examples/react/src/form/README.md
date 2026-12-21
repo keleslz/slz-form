@@ -11,9 +11,10 @@ commande au moteur est ici. Rien de React.
 - `Forms.ts` — la map nom de formulaire → carte de champs, qui type les
   composants de `page/with-slz/field/`.
 - `record.ts`, `payload.ts` — ce qu'on charge, ce qu'on envoie.
-- `orderBehaviors.ts` — les helpers du moteur liés à la carte (`behaviorsFor`) :
-  `watched`, `hideWhen`, `lockWhile`, `loadOptions`, `lookup`, `suggest`,
-  `clearOn`, `readOnly`.
+- `orderBehaviors.ts` — les helpers du moteur liés à la carte, exportés
+  directement depuis `behaviorsFor<VehicleOrderFields>()` : `watched`,
+  `hideWhen`, `lockWhile`, `lockUntilValid`, `loadOptions`, `lookup`,
+  `prefill`, `suggest`, `clearOn`, `readOnly`.
 - `behavior/` — les réactions, une par fichier, nommées par ce qu'elles font :
   `hideOnWeb`, `lockWithoutBrand`, `loadModelOptions`… Trois génériques que le
   moteur n'offre pas encore y vivent aussi (`lockWhileBusy`, `loadOptionsThen`,

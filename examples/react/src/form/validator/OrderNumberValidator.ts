@@ -1,12 +1,7 @@
 import { type FieldNameOf, IValidator, type ValidationContext, type ValidationReport } from "slz-form";
 import { checkOrderNumber } from "@/api";
-import { orderBehaviors } from "../orderBehaviors";
+import { watched } from "../orderBehaviors";
 import type { VehicleOrderFields } from "../fields";
-
-const { watched } = orderBehaviors;
-
-export const ORDER_NUMBER_FORMAT = "Format attendu : CMD-0000";
-export const ORDER_NUMBER_TAKEN = "Ce numéro de commande existe déjà";
 
 /**
  * Le n° de commande : format, puis existence côté serveur (B46, B51).
@@ -16,11 +11,14 @@ export const ORDER_NUMBER_TAKEN = "Ce numéro de commande existe déjà";
  * règles diffèrent donc entre création et édition sans dupliquer la classe (B64).
  */
 export class OrderNumberValidator extends IValidator<string> {
+    static readonly FORMAT = "Format attendu : CMD-0000";
+    static readonly TAKEN = "Ce numéro de commande existe déjà";
+    static readonly PATTERN = /^CMD-\d{4}$/;
     override readonly watch: readonly FieldNameOf<VehicleOrderFields>[] = ["mode", "orderId"];
 
     protected async validate(value: string, report: ValidationReport, ctx: ValidationContext): Promise<void> {
-        if (!/^CMD-\d{4}$/.test(value)) {
-            report.error(ORDER_NUMBER_FORMAT, { code: "format" });
+        if (!OrderNumberValidator.PATTERN.test(value)) {
+            report.error(OrderNumberValidator.FORMAT, { code: "format" });
             return;
         }
         const mode = watched(ctx, "mode")?.value ?? "create";
@@ -29,6 +27,6 @@ export class OrderNumberValidator extends IValidator<string> {
         if (ctx.signal.aborted) {
             return;
         }
-        report.errorIf(check.status === "taken", ORDER_NUMBER_TAKEN, { code: "taken" });
+        report.errorIf(check.status === "taken", OrderNumberValidator.TAKEN, { code: "taken" });
     }
 }

@@ -1,7 +1,5 @@
 import { listOptionPacks } from "@/api";
-import { orderBehaviors } from "../orderBehaviors";
-
-const { loadOptions } = orderBehaviors;
+import { loadOptions } from "../orderBehaviors";
 
 /** Les packs d'options, avec le pack entier en meta : GPS et toit ouvrant en dérivent (B34). */
 export const loadPackOptions = loadOptions({

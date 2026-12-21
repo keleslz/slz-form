@@ -1,7 +1,5 @@
 import { listVersions } from "@/api";
-import { orderBehaviors } from "../orderBehaviors";
-
-const { loadOptions } = orderBehaviors;
+import { loadOptions } from "../orderBehaviors";
 
 /** Le select groupé : la version, et sa catégorie en meta, dérivée ensuite (B35). */
 export const loadVersionOptions = loadOptions({

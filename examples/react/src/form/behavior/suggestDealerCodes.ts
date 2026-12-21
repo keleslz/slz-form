@@ -1,7 +1,5 @@
 import { searchDealersByCode } from "@/api";
-import { orderBehaviors } from "../orderBehaviors";
-
-const { suggest } = orderBehaviors;
+import { suggest } from "../orderBehaviors";
 
 /** Annuaire externe par code, mêmes règles que la recherche par nom (B36–B39). */
 export const suggestDealerCodes = suggest({

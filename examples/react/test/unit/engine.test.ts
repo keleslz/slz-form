@@ -5,10 +5,8 @@
 import { FormController } from "slz-form";
 import { beforeEach, describe, expect, it } from "vitest";
 import { apiIdle, configureApi, getDealer, resetApi } from "@/api";
-import { orderBehaviors, type VehicleOrderFields } from "@/form";
+import { lookup, type VehicleOrderFields } from "@/form";
 import { until } from "../helpers";
-
-const { lookup } = orderBehaviors;
 
 describe("Garanties du moteur", () => {
     beforeEach(() => {

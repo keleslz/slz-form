@@ -1,6 +1,4 @@
-import { orderBehaviors } from "../orderBehaviors";
-
-const { hideWhen } = orderBehaviors;
+import { hideWhen } from "../orderBehaviors";
 
 /** Masqué tant que le toggle « reprise » n'est pas activé. */
 export const hideWithoutTradeIn = hideWhen({
