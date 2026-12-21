@@ -3,7 +3,6 @@ import { watched } from "../orderBehaviors";
 import type { VehicleOrderFields } from "../fields";
 import { compactPlate } from "@/formatter";
 
-
 /**
  * Tolérante aux deux formes — `AB-123-CD` comme `AB123CD` — puisque la vue
  * formate et que le champ stocke compact (B60). Le pays décide du motif (B30).
