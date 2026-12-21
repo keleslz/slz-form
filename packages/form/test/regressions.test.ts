@@ -111,7 +111,7 @@ describe("régressions", () => {
 
     it("B6 — une requête qui ne répond jamais ne condamne pas les soumissions suivantes", async () => {
         const form = new FormController<{ q: string }>({ name: "b6", settleTimeout: 150 });
-        class NeverResolves extends Behavior<string> {
+        class NeverResolves extends Behavior<{ q: string }, string> {
             async onMount(ctx: BehaviorContext<string>): Promise<never> {
                 ctx.push(ctx.state.loading().lock());
                 return new Promise<never>(() => undefined);
@@ -265,7 +265,7 @@ describe("régressions", () => {
 
     it("behavior rejeté — le champ ne reste ni loading ni verrouillé", async () => {
         const form = new FormController<{ a: string }>({ name: "rejet" });
-        class Failing extends Behavior<string> {
+        class Failing extends Behavior<{ a: string }, string> {
             async onMount(ctx: BehaviorContext<string>): Promise<never> {
                 ctx.push(ctx.state.loading().lock());
                 await wait(5);

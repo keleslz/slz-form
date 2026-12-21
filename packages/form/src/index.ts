@@ -48,7 +48,7 @@ export { DebouncedValidator } from "./validator/DebouncedValidator";
 export { ExternalValidator } from "./validator/ExternalValidator";
 
 // ── behaviors ─────────────────────────────────────────────────────────────
-export { Behavior } from "./behavior/Behavior";
+export { Behavior, type WatchTargetOf } from "./behavior/Behavior";
 export type {
     BehaviorHook,
     BehaviorResult,

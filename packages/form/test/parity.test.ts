@@ -1,14 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import {
+    Behavior,
     behaviorsFor,
     ExternalValidator,
     FormController,
     IValidator,
     type BehaviorContext,
+    type BehaviorState,
     type FieldOption,
     type IBehavior,
     type ValidationContext,
     type ValidationReport,
+    type WatchReader,
 } from "../src/index";
 import { copyFrom, until, wait } from "./helpers";
 
@@ -334,5 +337,73 @@ describe("parité — ce qui exigeait de modifier le cœur", () => {
         category.mount();
         await wait(10);
         expect(category.snapshot.hasFlag("readonly")).toBe(true);
+    });
+
+    it("l'écriture de bas niveau est typée par la map : `watch` déclare, `this.watched` lit", async () => {
+        type Fields = { mode: "create" | "edit"; auto: boolean; number: string };
+        const requested: string[] = [];
+
+        class AssignNumber extends Behavior<Fields, string> {
+            override readonly watch = ["mode", "auto"] as const;
+
+            override onMount(ctx: BehaviorContext<string>): BehaviorState {
+                return this.assign(ctx);
+            }
+
+            override onDependencyChanged(ctx: BehaviorContext<string>): BehaviorState {
+                return this.assign(ctx);
+            }
+
+            /** Les types, vérifiés sur un lecteur factice : rien n'est lu à l'exécution. */
+            probe(reader: WatchReader): void {
+                expectTypeOf(this.watched(reader, "mode")?.value).toEqualTypeOf<"create" | "edit" | undefined>();
+                expectTypeOf(this.watched(reader, "auto")?.value).toEqualTypeOf<boolean | undefined>();
+                // @ts-expect-error — `nope` n'est pas dans la map
+                this.watched(reader, "nope");
+            }
+
+            private assign(ctx: BehaviorContext<string>): BehaviorState {
+                const mode = this.watched(ctx, "mode")?.value;
+                const auto = this.watched(ctx, "auto")?.value;
+                if (mode === "create" && auto === true && ctx.getValue() === undefined) {
+                    requested.push(mode);
+                    ctx.setValue(`CMD-${requested.length}`);
+                }
+                return ctx.state;
+            }
+        }
+
+        class WrongWatch extends Behavior<Fields, string> {
+            // @ts-expect-error — un nom hors de la map ne compile pas
+            override readonly watch = ["mode", "nope"] as const;
+        }
+        class WrongTarget extends Behavior<Fields, string> {
+            // @ts-expect-error — la forme `{ field, on }` est contrainte de même
+            override readonly watch = [{ field: "nope", on: ["value"] }] as const;
+        }
+        class OnActivity extends Behavior<Fields, string> {
+            override readonly watch = [{ field: "mode", on: ["value", "activity"] }] as const;
+        }
+        expect(new WrongWatch().watch.length + new WrongTarget().watch.length + new OnActivity().watch.length).toBe(4);
+
+        const behavior = new AssignNumber();
+        behavior.probe({ watched: () => null });
+
+        const form = new FormController<Fields>({ name: "p-typed-behavior" });
+        const mode = form.field("mode", { initialValue: "edit" });
+        const auto = form.field("auto", { initialValue: true });
+        const number = form.field("number", { behaviors: [behavior] });
+        mode.mount();
+        auto.mount();
+        number.mount();
+        form.mount();
+        await wait(10);
+        expect(number.snapshot.value).toBeUndefined();
+
+        mode.change("create");
+        await wait(10);
+        expect(number.snapshot.value).toBe("CMD-1");
+        expect(requested).toEqual(["create"]);
+        expect(form.engineErrors).toEqual([]);
     });
 });

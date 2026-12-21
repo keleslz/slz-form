@@ -92,6 +92,10 @@ fonction générique ne voit plus.
 - `packages/form/src/util/behaviorsFor.ts` — même pont, côté behaviors : la
   fonction générique a déjà vérifié le nom et le type, le behavior produit ne
   les voit plus.
+- `packages/form/src/behavior/Behavior.ts` — `this.watched(ctx, name)` de la
+  classe de base : le nom est contraint à la map par `K`, la vue que rend le
+  contexte ne l'est pas. Même pont que `behaviorsFor().watched`, porté par la
+  classe pour l'écriture de bas niveau.
 - `packages/form/src/form/FormController.ts` — `field()` et `array()` font le
   pont entre la map typée et les contrôleurs génériques.
 - `packages/form/src/field/FieldController.ts` et `validator/IValidator.ts` —
