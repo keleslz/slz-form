@@ -131,14 +131,11 @@ export class BehaviorState {
 }
 
 /**
- * TODO - Deplacer convertir cette fonction inadmissible dans un pattern POO 
- * 
  * Un mot du moteur passé à `mark`/`unmark` est une erreur de conception du
  * behavior, pas une valeur à ignorer : la laisser passer publierait un état
  * impossible, la taire rendrait le behavior silencieusement inopérant.
  */
 function refuseReserved(flag: BehaviorFlag, method: string): BehaviorFlag {
-    // TODO - import de fonction nu dans le core innacceptable
     if (isReservedFlag(flag)) {
         // Garde du moteur : erreur typée, pour que le site du catch la classe en
         // `guard-violation` sans lire le message.

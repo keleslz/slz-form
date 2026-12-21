@@ -2,7 +2,6 @@ import { type FieldNameOf, IValidator, type ValidationContext, type ValidationRe
 import { watched } from "../orderBehaviors";
 import type { VehicleOrderFields } from "../fields";
 
-
 /** Le format dépend du pays de livraison : la règle est rejouée quand il change (B30). */
 export class PostcodeValidator extends IValidator<string> {
     static readonly FORMAT = "Code postal invalide pour le pays de livraison";
