@@ -44,6 +44,7 @@ const sidebars: SidebarsConfig = {
                 "guides/your-own-flags",
                 "guides/engine-errors",
                 "guides/without-a-framework",
+                "guides/utilities",
             ],
         },
         {
