@@ -1,8 +1,6 @@
 import { getDealer } from "@/api";
-import { orderBehaviors } from "../orderBehaviors";
+import { lookup } from "../orderBehaviors";
 import { DEALER_SOURCES } from "./dealerSources";
-
-const { lookup } = orderBehaviors;
 
 /**
  * Le pays suit le concessionnaire choisi (B36) ; le reste suit par le graphe.

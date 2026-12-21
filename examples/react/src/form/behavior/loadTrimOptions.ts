@@ -1,9 +1,8 @@
 import { listTrims } from "@/api";
 import { type VehicleOrderFields } from "../fields";
-import { orderBehaviors } from "../orderBehaviors";
+import { watched } from "../orderBehaviors";
 import { extraBehaviorsFor } from "./extraBehaviorsFor";
 
-const { watched } = orderBehaviors;
 const { loadOptionsThen } = extraBehaviorsFor<VehicleOrderFields>();
 
 /** Les finitions du modèle : la première par défaut si le champ est vide, et select figé s'il n'y a qu'un choix (B31, B32). */

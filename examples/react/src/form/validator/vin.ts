@@ -34,7 +34,7 @@ export function vinCheckDigit(vin: string): string | null {
 }
 
 
-export const VIN_LENGTH = 17;
+const VIN_LENGTH = 17;
 
 /**
  * Ce qui ne va pas dans un VIN, en un message qui aide à corriger : le nombre

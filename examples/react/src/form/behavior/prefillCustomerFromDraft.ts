@@ -1,8 +1,6 @@
 import { checkOrderNumber } from "@/api";
-import { orderBehaviors } from "../orderBehaviors";
+import { lookup } from "../orderBehaviors";
 import { context } from "./context";
-
-const { lookup } = orderBehaviors;
 
 type CustomerField = "customerEmail" | "customerPhone" | "customerContact";
 

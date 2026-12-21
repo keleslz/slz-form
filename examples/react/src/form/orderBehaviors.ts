@@ -6,4 +6,15 @@ import type { VehicleOrderFields } from "./fields";
  * instance : la carte suffit, et validateurs comme behaviors écrits à la main
  * lisent les champs observés typés par `watched`.
  */
-export const orderBehaviors = behaviorsFor<VehicleOrderFields>();
+export const {
+    clearOn,
+    hideWhen,
+    loadOptions,
+    lockUntilValid,
+    lockWhile,
+    lookup,
+    prefill,
+    readOnly,
+    suggest,
+    watched,
+} = behaviorsFor<VehicleOrderFields>();

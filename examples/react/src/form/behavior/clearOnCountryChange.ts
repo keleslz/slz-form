@@ -1,6 +1,4 @@
-import { orderBehaviors } from "../orderBehaviors";
-
-const { clearOn } = orderBehaviors;
+import { clearOn } from "../orderBehaviors";
 
 /**
  * Vidés quand le pays de livraison **passe d'un pays à un autre** : code

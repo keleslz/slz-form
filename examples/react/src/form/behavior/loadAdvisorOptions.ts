@@ -1,7 +1,5 @@
 import { listAdvisors } from "@/api";
-import { orderBehaviors } from "../orderBehaviors";
-
-const { loadOptions } = orderBehaviors;
+import { loadOptions } from "../orderBehaviors";
 
 /** Liste distante paginée, utilisable pendant le chargement ; la référence courante y figure toujours (B42, B44). */
 export const loadAdvisorOptions = loadOptions({

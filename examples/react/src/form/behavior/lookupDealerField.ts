@@ -1,8 +1,6 @@
 import { getDealer } from "@/api";
-import { orderBehaviors } from "../orderBehaviors";
+import { lookup } from "../orderBehaviors";
 import { DEALER_SOURCES } from "./dealerSources";
-
-const { lookup } = orderBehaviors;
 
 type DealerTarget = "dealerName" | "dealerCode" | "dealerAddress";
 

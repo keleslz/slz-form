@@ -13,12 +13,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiCalls, configureApi, resetApi, SAMPLE_RECORD, savedOrders, type ApiOptions } from "@/api";
 import { REQUIRED_MESSAGE } from "@/page/with-slz/field";
-import {
-    ADVISOR_INACTIVE,
-    ORDER_NUMBER_TAKEN,
-    PLATE_FORMAT,
-    type OrderMode,
-} from "@/form";
+import { AdvisorActiveValidator, OrderNumberValidator, PlateValidator, type OrderMode } from "@/form";
 import { Page } from "@/page";
 import {
     blur,
@@ -480,7 +475,7 @@ describe.each(TABS)("Commande · %s", (_tab, tabId) => {
 
             choose("Pays de livraison", "DE");
             await settled();
-            expect(errorShown("Plaque reprise")).toBe(PLATE_FORMAT);
+            expect(errorShown("Plaque reprise")).toBe(PlateValidator.FORMAT);
         });
 
         it("B31 — 🐛 parent → enfant : vidé, rechargé, et la réponse périmée ignorée", async () => {
@@ -672,7 +667,7 @@ describe.each(TABS)("Commande · %s", (_tab, tabId) => {
             toggle("Numérotation auto", false);
             await settled();
             typeInto("N° de commande", "CMD-1001");
-            await waitFor(() => expect(errorShown("N° de commande")).toBe(ORDER_NUMBER_TAKEN));
+            await waitFor(() => expect(errorShown("N° de commande")).toBe(OrderNumberValidator.TAKEN));
 
             typeInto("N° de commande", "CMD-2001");
             await waitFor(() => expect(valueOf("Email")).toBe("ada@example.com"));
@@ -718,7 +713,7 @@ describe.each(TABS)("Commande · %s", (_tab, tabId) => {
             await settled();
             typeInto("N° de commande", "CMD-1001");
             await settled();
-            expect(errorShown("N° de commande")).toBe(ORDER_NUMBER_TAKEN);
+            expect(errorShown("N° de commande")).toBe(OrderNumberValidator.TAKEN);
         });
 
         it("B50 — 🐛 une erreur HTTP ne fige rien : le champ dit « non vérifié » et bloque, le formulaire rend la main", async () => {
@@ -744,7 +739,7 @@ describe.each(TABS)("Commande · %s", (_tab, tabId) => {
             expect(loading("N° de commande")).toBe(true);
             await settled();
             expect(apiCalls("checkOrderNumber") - before).toBe(1);
-            expect(errorShown("N° de commande")).toBe(ORDER_NUMBER_TAKEN);
+            expect(errorShown("N° de commande")).toBe(OrderNumberValidator.TAKEN);
 
             typeInto("N° de commande", "CMD-1001"); // son propre numéro
             await settled();
@@ -881,13 +876,13 @@ describe.each(TABS)("Commande · %s", (_tab, tabId) => {
             toggle("Numérotation auto", false);
             await settled();
             typeInto("N° de commande", "CMD-1001");
-            await waitFor(() => expect(errorShown("N° de commande")).toBe(ORDER_NUMBER_TAKEN));
+            await waitFor(() => expect(errorShown("N° de commande")).toBe(OrderNumberValidator.TAKEN));
 
             cleanup();
             await open("edit");
             await settled();
             typeInto("N° de commande", "CMD-1002");
-            await waitFor(() => expect(errorShown("N° de commande")).toBe(ORDER_NUMBER_TAKEN));
+            await waitFor(() => expect(errorShown("N° de commande")).toBe(OrderNumberValidator.TAKEN));
             typeInto("N° de commande", "CMD-1001"); // le sien
             await settled();
             expect(errorShown("N° de commande")).toBeUndefined();
@@ -899,7 +894,7 @@ describe.each(TABS)("Commande · %s", (_tab, tabId) => {
             typeInto("Rechercher dans l'équipe", "al"); // Alan n'est pas dans la première page
             await waitFor(() => expect(optionValues("Conseiller")).toContain("a-3"));
             choose("Conseiller", "a-3");
-            await waitFor(() => expect(errorShown("Conseiller")).toBe(ADVISOR_INACTIVE));
+            await waitFor(() => expect(errorShown("Conseiller")).toBe(AdvisorActiveValidator.INACTIVE));
             expect(validity()).toBe("incomplet");
         });
 

@@ -1,6 +1,4 @@
-import { orderBehaviors } from "../orderBehaviors";
-
-const { lockWhile } = orderBehaviors;
+import { lockWhile } from "../orderBehaviors";
 
 /** Sur le canal web, en création seulement : le financement reste éditable en édition (B18). */
 export const lockOnWebInCreate = lockWhile({

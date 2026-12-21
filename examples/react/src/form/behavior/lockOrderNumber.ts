@@ -1,8 +1,6 @@
 import { lockWhile as lockWhileRaw, type FieldNameOf, type IBehavior } from "slz-form";
 import { type VehicleOrderFields } from "../fields";
-import { orderBehaviors } from "../orderBehaviors";
-
-const { watched } = orderBehaviors;
+import { watched } from "../orderBehaviors";
 
 const WATCH: readonly FieldNameOf<VehicleOrderFields>[] = ["autoNumbering", "mode", "channel"];
 

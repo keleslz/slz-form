@@ -1,10 +1,10 @@
 import { IValidator, type ValidationReport } from "slz-form";
 
-export const EMAIL_FORMAT = "Adresse email invalide";
-
 /** Ne s'exprime que sur une valeur non vide : un email facultatif laissé blanc passe (B56). */
 export class EmailValidator extends IValidator<string> {
+    static readonly FORMAT = "Adresse email invalide";
+    static readonly PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     protected validate(value: string, report: ValidationReport): void {
-        report.errorIf(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()), EMAIL_FORMAT, { code: "format" });
+        report.errorIf(!EmailValidator.PATTERN.test(value.trim()), EmailValidator.FORMAT, { code: "format" });
     }
 }
