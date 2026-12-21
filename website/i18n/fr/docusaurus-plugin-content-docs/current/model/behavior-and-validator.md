@@ -71,7 +71,8 @@ Le validator reçoit donc ce qu'il lui faut pour juger — jamais de quoi écrir
 ## Écrire un behavior
 
 Un behavior est un objet simple (ou une instance de la classe de base
-`Behavior`) avec des **hooks** facultatifs — des fonctions que le moteur appelle
+`Behavior`, liée à la carte des champs — voir [Préremplir un champ](../guides/prefill.md))
+avec des **hooks** facultatifs — des fonctions que le moteur appelle
 à un moment de la vie du champ :
 
 | Hook | Appelé quand |

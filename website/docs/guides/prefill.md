@@ -19,8 +19,10 @@ starting point when a behavior goes off the beaten path.
 ```ts
 import { Behavior, FormController, type BehaviorContext, type BehaviorState } from "slz-form";
 
-class PrefillCustomerReference extends Behavior<string> {
-    async onMount(ctx: BehaviorContext<string>): Promise<BehaviorState> {
+type AccountFields = { customerReference: string };
+
+class PrefillCustomerReference extends Behavior<AccountFields, string> {
+    override async onMount(ctx: BehaviorContext<string>): Promise<BehaviorState> {
         ctx.push(ctx.state.loading().lock());
         try {
             const reference = await fetchCustomerReference();
@@ -35,7 +37,7 @@ class PrefillCustomerReference extends Behavior<string> {
     }
 }
 
-const form = new FormController<{ customerReference: string }>({ name: "account" });
+const form = new FormController<AccountFields>({ name: "account" });
 
 const field = form.field("customerReference", {
     behaviors: [new PrefillCustomerReference()],
@@ -59,6 +61,12 @@ Three things to remember:
   be visible.
 - **`ctx.signal` is aborted when the field unmounts.** Checking it after the
   `await` stops a late response from writing into a field that is gone.
+- **The class is tied to the field map.** `Behavior<AccountFields, string>`
+  takes the map first, then the value type: `watch` only accepts names of the
+  map, and `this.watched(ctx, name)` returns the watched field typed, the same
+  way `behaviorsFor` does for the ready-made helpers. Redeclare `watch` as a
+  class field (`override readonly watch = ["country"] as const`), never as a
+  getter.
 
 ## 2. The same behavior, with a validator
 

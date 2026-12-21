@@ -68,7 +68,8 @@ Writing validators: [Validate](../guides/validate.md).
 
 ## Writing a behavior
 
-A behavior is a plain object (or an instance of the `Behavior` base class) with
+A behavior is a plain object (or an instance of the `Behavior` base class,
+tied to the field map — see [Prefill a field](../guides/prefill.md)) with
 optional **hooks** — functions the engine calls at a moment of the field's life:
 
 | Hook | Called when |

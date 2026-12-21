@@ -19,8 +19,10 @@ départ quand un behavior sort des sentiers battus.
 ```ts
 import { Behavior, FormController, type BehaviorContext, type BehaviorState } from "slz-form";
 
-class PrefillCustomerReference extends Behavior<string> {
-    async onMount(ctx: BehaviorContext<string>): Promise<BehaviorState> {
+type AccountFields = { customerReference: string };
+
+class PrefillCustomerReference extends Behavior<AccountFields, string> {
+    override async onMount(ctx: BehaviorContext<string>): Promise<BehaviorState> {
         ctx.push(ctx.state.loading().lock());
         try {
             const reference = await fetchCustomerReference();
@@ -35,7 +37,7 @@ class PrefillCustomerReference extends Behavior<string> {
     }
 }
 
-const form = new FormController<{ customerReference: string }>({ name: "account" });
+const form = new FormController<AccountFields>({ name: "account" });
 
 const field = form.field("customerReference", {
     behaviors: [new PrefillCustomerReference()],
@@ -59,6 +61,12 @@ Trois choses à retenir :
   `loading` ne serait jamais visible.
 - **`ctx.signal` est avorté au démontage du champ.** Le vérifier après l'`await`
   empêche une réponse tardive d'écrire dans un champ qui n'existe plus.
+- **La classe est liée à la carte des champs.** `Behavior<AccountFields, string>`
+  prend la carte d'abord, puis le type de la valeur : `watch` n'accepte que des
+  noms de la carte, et `this.watched(ctx, name)` rend le champ observé typé,
+  comme `behaviorsFor` le fait pour les helpers prêts à l'emploi. Redéclarez
+  `watch` comme champ de classe (`override readonly watch = ["country"] as const`),
+  jamais comme accesseur.
 
 ## 2. Le même behavior, avec un validator
 
