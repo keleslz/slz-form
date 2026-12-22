@@ -96,6 +96,8 @@ fonction générique ne voit plus.
   classe de base : le nom est contraint à la map par `K`, la vue que rend le
   contexte ne l'est pas. Même pont que `behaviorsFor().watched`, porté par la
   classe pour l'écriture de bas niveau.
+- `packages/form/src/validator/Validator.ts` — même pont, côté validation :
+  `this.watched(ctx, name)` du validator lié à la map.
 - `packages/form/src/form/FormController.ts` — `field()` et `array()` font le
   pont entre la map typée et les contrôleurs génériques.
 - `packages/form/src/field/FieldController.ts` et `validator/IValidator.ts` —

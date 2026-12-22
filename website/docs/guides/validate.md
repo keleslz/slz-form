@@ -104,6 +104,24 @@ class SameAsPassword extends IValidator<string> {
 }
 ```
 
+Tie the rule to the field map and the read comes back typed: `Validator<Fields, string>`
+only accepts names of the map in `watch`, and `this.watched(ctx, name)` returns
+the watched field with its value type, the same way `Behavior<Fields, T>` does
+for a hand-written behavior.
+
+```ts
+import { Validator, type ValidationContext, type ValidationReport } from "slz-form";
+
+type SignupFields = { password: string; confirm: string };
+
+class SameAsPassword extends Validator<SignupFields, string> {
+    override readonly watch = ["password"] as const;
+    protected validate(value: string, report: ValidationReport, ctx: ValidationContext) {
+        report.errorIf(value !== this.watched(ctx, "password")?.value, "Does not match");
+    }
+}
+```
+
 `ctx.watched(name)` **throws** for a name not listed in `watch`. The engine
 catches that error, so nothing crashes: depending on the rule, the field gets
 an `"unverified"` issue or keeps a stale verdict, and the error is recorded in
