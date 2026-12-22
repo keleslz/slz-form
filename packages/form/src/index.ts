@@ -34,6 +34,7 @@ export {
 
 // ── validation ────────────────────────────────────────────────────────────
 export { IValidator } from "./validator/IValidator";
+export { Validator } from "./validator/Validator";
 export { ValidationReport } from "./validator/ValidationReport";
 export type { ValidationContext } from "./validator/ValidationContext";
 export type { IssueMeta } from "./validator/IssueMeta";

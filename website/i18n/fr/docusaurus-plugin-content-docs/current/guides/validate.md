@@ -106,6 +106,24 @@ class SameAsPassword extends IValidator<string> {
 }
 ```
 
+Liez la règle à la carte des champs et la lecture revient typée :
+`Validator<Fields, string>` n'accepte dans `watch` que des noms de la carte, et
+`this.watched(ctx, name)` rend le champ observé avec le type de sa valeur,
+comme `Behavior<Fields, T>` le fait pour un behavior écrit à la main.
+
+```ts
+import { Validator, type ValidationContext, type ValidationReport } from "slz-form";
+
+type SignupFields = { password: string; confirm: string };
+
+class SameAsPassword extends Validator<SignupFields, string> {
+    override readonly watch = ["password"] as const;
+    protected validate(value: string, report: ValidationReport, ctx: ValidationContext) {
+        report.errorIf(value !== this.watched(ctx, "password")?.value, "Does not match");
+    }
+}
+```
+
 `ctx.watched(name)` **lève une erreur** pour un nom absent de `watch`. Le moteur
 attrape cette erreur, donc rien ne plante : selon la règle, le champ reçoit un
 constat `"unverified"` ou garde un verdict périmé, et l'erreur est enregistrée

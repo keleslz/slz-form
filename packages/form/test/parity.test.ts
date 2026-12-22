@@ -11,6 +11,7 @@ import {
     type IBehavior,
     type ValidationContext,
     type ValidationReport,
+    Validator,
     type WatchReader,
 } from "../src/index";
 import { copyFrom, until, wait } from "./helpers";
@@ -404,6 +405,54 @@ describe("parité — ce qui exigeait de modifier le cœur", () => {
         await wait(10);
         expect(number.snapshot.value).toBe("CMD-1");
         expect(requested).toEqual(["create"]);
+        expect(form.engineErrors).toEqual([]);
+    });
+
+    it("un validator lié à la map : `watch` contraint, `this.watched` typé", async () => {
+        type Fields = { start: string; end: string; note: string };
+
+        class EndAfterStart extends Validator<Fields, string> {
+            override readonly watch = ["start"] as const;
+
+            /** Les types, vérifiés sur un lecteur factice. */
+            probe(reader: WatchReader): void {
+                expectTypeOf(this.watched(reader, "start")?.value).toEqualTypeOf<string | undefined>();
+                // @ts-expect-error — `nope` n'est pas dans la map
+                this.watched(reader, "nope");
+            }
+
+            protected validate(value: string, report: ValidationReport, ctx: ValidationContext): void {
+                const start = this.watched(ctx, "start")?.value;
+                report.errorIf(start !== undefined && value < start, "fin avant début", { code: "order" });
+            }
+        }
+
+        class WrongWatch extends Validator<Fields, string> {
+            // @ts-expect-error — un nom hors de la map ne compile pas
+            override readonly watch = ["nope"] as const;
+            protected validate(): void {}
+        }
+        // Le type refuse, le runtime ne filtre pas : la garde du moteur prend le relais.
+        expect(new WrongWatch().watch).toEqual(["nope"]);
+
+        const rule = new EndAfterStart();
+        rule.probe({ watched: () => null });
+
+        const form = new FormController<Fields>({ name: "p-typed-validator" });
+        const start = form.field("start", {});
+        const end = form.field("end", { validator: rule });
+        start.mount();
+        end.mount();
+        form.mount();
+
+        end.change("2026-01-05");
+        start.change("2026-01-10");
+        await wait(20);
+        expect(end.snapshot.errors).toEqual(["fin avant début"]);
+
+        start.change("2026-01-01");
+        await wait(20);
+        expect(end.snapshot.errors).toEqual([]);
         expect(form.engineErrors).toEqual([]);
     });
 });
