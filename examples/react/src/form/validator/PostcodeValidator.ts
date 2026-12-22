@@ -1,11 +1,14 @@
 import { type FieldNameOf, IValidator, type ValidationContext, type ValidationReport } from "slz-form";
-import { watched } from "../orderBehaviors";
 import type { VehicleOrderFields } from "../fields";
 
-/** Le format dépend du pays de livraison : la règle est rejouée quand il change (B30). */
+/**
+ * Le format dépend du pays de livraison : la règle est rejouée quand il change
+ * (B30). Sans pays, ou pour un pays sans motif connu, rien n'est contraint :
+ * l'obligation du pays est la sienne, pas celle du code postal.
+ */
 export class PostcodeValidator extends IValidator<string> {
     static readonly FORMAT = "Code postal invalide pour le pays de livraison";
-    /** Le motif par pays ; un pays absent ne contraint pas le format. */
+    /** Le motif par pays. */
     static readonly PATTERNS: Readonly<Record<string, RegExp>> = {
         FR: /^\d{5}$/,
         DE: /^\d{5}$/,
@@ -15,8 +18,8 @@ export class PostcodeValidator extends IValidator<string> {
     override readonly watch: readonly FieldNameOf<VehicleOrderFields>[] = ["deliveryCountry"];
 
     protected validate(value: string, report: ValidationReport, ctx: ValidationContext): void {
-        const country = watched(ctx, "deliveryCountry")?.value;
-        const pattern = country === undefined ? undefined : PostcodeValidator.PATTERNS[country];
-        report.errorIf(pattern !== undefined && !pattern.test(value.trim()), PostcodeValidator.FORMAT, { code: "format" });
+        const country = ctx.watched("deliveryCountry")?.value;
+        const pattern = typeof country === "string" ? PostcodeValidator.PATTERNS[country] : undefined;
+        report.errorIf(pattern !== undefined && !pattern.test(value), PostcodeValidator.FORMAT, { code: "format" });
     }
 }

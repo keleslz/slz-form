@@ -1,5 +1,4 @@
 import { vinError } from "@/form/validator/vin";
-import { compactPlate, normalizePhone } from "@/formatter";
 
 /**
  * Les règles de validation, à la main : des fonctions pures qui renvoient un
@@ -14,7 +13,7 @@ export const ORDER_NUMBER_TAKEN = "Ce numéro de commande existe déjà";
 export const EMAIL_FORMAT = "Adresse email invalide";
 export const PHONE_FORMAT = "Numéro de téléphone invalide";
 export const POSTCODE_FORMAT = "Code postal invalide pour le pays de livraison";
-export const PLATE_FORMAT = "Plaque invalide pour le pays de livraison";
+export const PLATE_FORMAT = "Plaque invalide : 7 lettres ou chiffres attendus";
 export const ADVISOR_INACTIVE = "Ce conseiller n'est plus actif";
 export const AMOUNT_REQUIRED = "Montant obligatoire quand un financement est demandé";
 export const AMOUNT_POSITIVE = "Le montant doit être strictement positif";
@@ -30,10 +29,10 @@ export const orderNumberFormat = (value: string | undefined): string | undefined
     (isBlank(value) || /^CMD-\d{4}$/.test(value ?? "") ? undefined : ORDER_NUMBER_FORMAT);
 
 export const emailFormat = (value: string | undefined): string | undefined =>
-    (isBlank(value) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((value ?? "").trim()) ? undefined : EMAIL_FORMAT);
+    (isBlank(value) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value ?? "") ? undefined : EMAIL_FORMAT);
 
 export const phoneFormat = (value: string | undefined): string | undefined =>
-    (isBlank(value) || normalizePhone(value ?? "") !== null ? undefined : PHONE_FORMAT);
+    (isBlank(value) || PHONE_PATTERN.test(value ?? "") ? undefined : PHONE_FORMAT);
 
 const POSTCODE_PATTERNS: Readonly<Record<string, RegExp>> = {
     FR: /^\d{5}$/, DE: /^\d{5}$/, ES: /^\d{5}$/, CH: /^\d{4}$/,
@@ -44,25 +43,17 @@ export const postcodeFormat = (value: string | undefined, country: string | unde
         return undefined;
     }
     const pattern = country === undefined ? undefined : POSTCODE_PATTERNS[country];
-    return pattern !== undefined && !pattern.test((value ?? "").trim()) ? POSTCODE_FORMAT : undefined;
+    return pattern !== undefined && !pattern.test(value ?? "") ? POSTCODE_FORMAT : undefined;
 };
 
-const PLATE_PATTERNS: Readonly<Record<string, RegExp>> = {
-    FR: /^[A-Z]{2}\d{3}[A-Z]{2}$/,
-    DE: /^[A-Z]{1,3}[A-Z]{1,2}\d{1,4}$/,
-};
-const PLATE_FALLBACK = /^[A-Z0-9]{4,10}$/;
+const PHONE_PATTERN = /^(\+\d{8,15}|0\d{9})$/;
+const PLATE_PATTERN = /^[A-Z0-9]{7}$/;
 
-export const plateFormat = (value: string | undefined, country: string | undefined): string | undefined => {
-    if (isBlank(value)) {
-        return undefined;
-    }
-    const pattern = (country === undefined ? undefined : PLATE_PATTERNS[country]) ?? PLATE_FALLBACK;
-    return pattern.test(compactPlate(value ?? "")) ? undefined : PLATE_FORMAT;
-};
+export const plateFormat = (value: string | undefined): string | undefined =>
+    (isBlank(value) || PLATE_PATTERN.test(value ?? "") ? undefined : PLATE_FORMAT);
 
 export const vinChecksum = (value: string | undefined): string | undefined =>
-    (isBlank(value) ? undefined : vinError((value ?? "").trim()));
+    (isBlank(value) ? undefined : vinError(value ?? ""));
 
 export const monthlyAmount = (value: number | undefined, financing: boolean): string | undefined => {
     if (value === undefined) {

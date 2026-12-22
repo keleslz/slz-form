@@ -144,8 +144,8 @@ function judge(params: {
             case "customerEmail": return rules.emailFormat(values.customerEmail);
             case "customerPhone": return rules.phoneFormat(values.customerPhone);
             case "postcode": return rules.postcodeFormat(values.postcode, country);
-            case "plate": return rules.plateFormat(values.plate, country) ?? server.plate;
-            case "tradeInPlate": return rules.plateFormat(values.tradeInPlate, country);
+            case "plate": return rules.plateFormat(values.plate) ?? server.plate;
+            case "tradeInPlate": return rules.plateFormat(values.tradeInPlate);
             case "vin": return rules.vinChecksum(values.vin);
             case "advisor": return remote.advisor;
             case "monthlyAmount": return rules.monthlyAmount(values.monthlyAmount, values.financing === true);

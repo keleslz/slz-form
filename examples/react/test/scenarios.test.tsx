@@ -13,7 +13,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiCalls, configureApi, resetApi, SAMPLE_RECORD, savedOrders, type ApiOptions } from "@/api";
 import { REQUIRED_MESSAGE } from "@/page/with-slz/field";
-import { AdvisorActiveValidator, OrderNumberValidator, PlateValidator, type OrderMode } from "@/form";
+import { AdvisorActiveValidator, OrderNumberValidator, PlateValidator, PostcodeValidator, type OrderMode } from "@/form";
 import { Page } from "@/page";
 import {
     blur,
@@ -467,15 +467,34 @@ describe.each(TABS)("Commande · %s", (_tab, tabId) => {
         it("B30 — le pays fixe les règles de format, et la règle est rejouée quand il change", async () => {
             await open();
             await settled();
+            // Sans pays, aucun motif : quatre chiffres passent.
+            typeInto("Code postal", "1200");
+            await settled();
+            expect(errorShown("Code postal")).toBeUndefined();
+
+            // Le pays arrive sur une valeur déjà saisie : rien n'est vidé, la règle rejoue.
             choose("Pays de livraison", "FR");
+            await settled();
+            expect(errorShown("Code postal")).toBe(PostcodeValidator.FORMAT);
+
+            // D'un pays à un autre, le code postal est vidé : plus rien à juger.
+            choose("Pays de livraison", "CH");
+            await settled();
+            expect(valueOf("Code postal")).toBe("");
+            expect(errorShown("Code postal")).toBeUndefined();
+        });
+
+        it("B60 — la plaque : sept lettres ou chiffres, quel que soit le pays", async () => {
+            await open();
+            await settled();
             tick("Reprise de l'ancien véhicule", true);
+            typeInto("Plaque reprise", "AB-123-C");
+            await settled();
+            expect(errorShown("Plaque reprise")).toBe(PlateValidator.FORMAT);
+
             typeInto("Plaque reprise", "AB-123-CD");
             await settled();
             expect(errorShown("Plaque reprise")).toBeUndefined();
-
-            choose("Pays de livraison", "DE");
-            await settled();
-            expect(errorShown("Plaque reprise")).toBe(PlateValidator.FORMAT);
         });
 
         it("B31 — 🐛 parent → enfant : vidé, rechargé, et la réponse périmée ignorée", async () => {
@@ -816,6 +835,11 @@ describe.each(TABS)("Commande · %s", (_tab, tabId) => {
             typeInto("Téléphone", "abc");
             await settled();
             expect(errorShown("Téléphone")).toBeDefined();
+            typeInto("Téléphone", "+33 6 12 34 56 78");
+            await settled();
+            expect(errorShown("Téléphone")).toBeUndefined();
+            // Les séparateurs tombent à la saisie ; une forme internationale s'affiche telle quelle.
+            expect(valueOf("Téléphone")).toBe("+33612345678");
             typeInto("Téléphone", "06 12 34 56 78");
             await settled();
             expect(errorShown("Téléphone")).toBeUndefined();
@@ -825,7 +849,7 @@ describe.each(TABS)("Commande · %s", (_tab, tabId) => {
             expect(payload !== undefined && "customer" in payload ? payload.customer.phone : undefined).toBe("+33612345678");
         });
 
-        it("B60 B67 — stocké compact, affiché formaté, validé de façon tolérante", async () => {
+        it("B60 B67 — stocké compact, affiché formaté, jugé sur la forme stockée", async () => {
             await open();
             await fillValid();
             typeInto("Plaque", "ab-123-cd");
