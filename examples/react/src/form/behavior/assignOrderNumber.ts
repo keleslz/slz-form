@@ -1,7 +1,6 @@
-import type { BehaviorContext, BehaviorState, FieldNameOf, IBehavior } from "slz-form";
+import { Behavior, type BehaviorContext, type BehaviorState, type IBehavior } from "slz-form";
 import { nextOrderNumber } from "@/api";
 import type { VehicleOrderFields } from "../fields";
-import { watched } from "../orderBehaviors";
 
 /**
  * Numérotation automatique, en création : attribué au montage, verrouillé
@@ -11,20 +10,20 @@ import { watched } from "../orderBehaviors";
  * édition le numéro existe, rien n'est demandé, et `reset(valeur)` ne
  * l'écrase pas.
  *
- * C'est l'écriture de **bas niveau** : un behavior sur les hooks du moteur,
- * sans helper, celle à laquelle on descend quand les helpers ne disent pas le
- * cas — ici décider **avant** d'allumer `loading` + `locked`, et relire le
- * mode après l'appel. Elle garde les règles des helpers : ce qu'elle lit est
- * déclaré dans `watch` et lu par `watched(ctx, …)`, typé et visible dans le
- * graphe. Sans hook de dépendance, un changement de mode ne la relance pas,
- * seul le montage compte.
+ * C'est l'écriture de **bas niveau** : une classe sur les hooks du moteur,
+ * sans les helpers de `behaviorsFor`, celle à laquelle on descend quand ils ne
+ * disent pas le cas — ici décider **avant** d'allumer `loading` + `locked`, et
+ * relire le mode après l'appel. `Behavior<VehicleOrderFields, string>` la lie
+ * à la map comme les helpers : `watch` n'accepte que des noms de la map, et
+ * `this.watched(ctx, …)` rend le champ typé. Sans hook de dépendance, un
+ * changement de mode ne la relance pas, seul le montage compte.
  */
-class AssignOrderNumberBehavior implements IBehavior<string> {
-    readonly watch: readonly FieldNameOf<VehicleOrderFields>[] = ["mode", "autoNumbering"];
+class AssignOrderNumberBehavior extends Behavior<VehicleOrderFields, string> {
+    override readonly watch = ["mode", "autoNumbering"] as const;
 
-    async onMount(ctx: BehaviorContext<string>): Promise<BehaviorState> {
-        const create = (): boolean => watched(ctx, "mode")?.value === "create";
-        if (!create() || watched(ctx, "autoNumbering")?.value !== true || ctx.getValue() !== undefined) {
+    override async onMount(ctx: BehaviorContext<string>): Promise<BehaviorState> {
+        const create = (): boolean => this.watched(ctx, "mode")?.value === "create";
+        if (!create() || this.watched(ctx, "autoNumbering")?.value !== true || ctx.getValue() !== undefined) {
             return ctx.state.idle().unlock();
         }
         ctx.push(ctx.state.loading().lock());
