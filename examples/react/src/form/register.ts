@@ -1,5 +1,5 @@
 import { FormRegister } from "slz-form";
-import { vehicleOrderForm } from "./form";
+import { vehicleOrderForm } from "./FormController";
 
 /**
  * Le registre des formulaires de l'application, au niveau module : les
