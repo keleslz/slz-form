@@ -6,7 +6,9 @@ import { DebugTabs } from "@/component/DebugTabs";
 import { FlagIcons } from "@/component/FlagIcons";
 import { spotField } from "@/component/spotField";
 import { CONTEXT_NAMES, vehicleOrderForm } from "@/form";
-import { useForm } from "./form";
+import { hooksFor } from "slz-react-form";
+
+const { useForm } = hooksFor(vehicleOrderForm);
 
 function display(value: unknown): string {
     return value === undefined ? "—" : JSON.stringify(value);

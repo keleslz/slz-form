@@ -28,7 +28,7 @@ Puis `page/without-slz/index.tsx`, la même page sans moteur, pour mesurer l'éc
   reçoivent exactement la même chose.
 - `page/with-slz/` — l'onglet **avec** slz-form. `index.tsx` est la page ;
   `field/` ses composants de champ, ceux qui parlent au moteur (voir
-  ci-dessous) ; `OrderActions`, `OrderDebug`, `form.ts`.
+  ci-dessous) ; `OrderActions`, `OrderDebug`.
 - `page/without-slz/` — l'onglet **sans** slz-form, écrit à la main avec `useState`.
   `index.tsx` est la page ; `field/` ses composants de champ, qui reçoivent
   une vue calculée par le hook `useVehicleOrder` et affichent des booléens.
@@ -50,7 +50,7 @@ puis rend un contrôle natif en lisant des flags (`hasFlag`, `hasAny`) :
 
 ```tsx
 <TextField form="vehicle-order" name="postcode" label="Code postal"
-    validator={postcodeRules} behaviors={[lockOnWeb, clearOnCountryChange]} />
+    validator={new PostcodeValidator()} behaviors={[lockOnWeb, clearOnCountryChange]} />
 ```
 
 Le champ sait à quel formulaire il appartient parce qu'on le lui dit, et c'est
