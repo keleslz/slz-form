@@ -4,7 +4,7 @@ import { resetRenderCounts } from "@/component/renderCounter";
 import { RenderTotal } from "@/component/RenderTotal";
 import type { OrderMode } from "@/form/fields";
 import type { VehicleOrderRecord } from "@/form/record";
-import { formatPlate, plateInput } from "@/formatter";
+import { formatPhone, formatPlate, parsePhone, parsePlate, parseVin, trimValue } from "@/formatter";
 import { CheckField, NumberField, Row, Section, SelectField, TextField } from "./field";
 import { OrderActions } from "./OrderActions";
 import { OrderDebug } from "./OrderDebug";
@@ -62,9 +62,9 @@ export function WithoutSlzPage({ id, record }: { id: string; record?: VehicleOrd
                 </Section>
 
                 <Section title="Client">
-                    <TextField mode={mode} name="customerEmail" label="Email" kind="email" field={field("customerEmail")} />
+                    <TextField mode={mode} name="customerEmail" label="Email" kind="email" parse={trimValue} field={field("customerEmail")} />
                     <Row>
-                        <TextField mode={mode} name="customerPhone" label="Téléphone" kind="tel" placeholder="06 12 34 56 78" field={field("customerPhone")} />
+                        <TextField mode={mode} name="customerPhone" label="Téléphone" kind="tel" placeholder="06 12 34 56 78" format={formatPhone} parse={parsePhone} field={field("customerPhone")} />
                         <TextField mode={mode} name="customerContact" label="Contact" field={field("customerContact")} />
                     </Row>
                 </Section>
@@ -75,11 +75,11 @@ export function WithoutSlzPage({ id, record }: { id: string; record?: VehicleOrd
                         <SelectField mode={mode} name="deliveryRegion" label="Région" hint="Rechargée quand le pays change" field={field("deliveryRegion")} />
                     </Row>
                     <Row>
-                        <TextField mode={mode} name="postcode" label="Code postal" hint="Format selon le pays ; vidé quand le pays change" field={field("postcode")} />
+                        <TextField mode={mode} name="postcode" label="Code postal" parse={trimValue} hint="Format selon le pays ; vidé quand le pays change" field={field("postcode")} />
                         <TextField mode={mode} name="deliveryCity" label="Ville" field={field("deliveryCity")} />
                     </Row>
                     <TextField mode={mode} name="plate" label="Plaque" placeholder="AB-123-CD" field={field("plate")}
-                        format={formatPlate} parse={plateInput}
+                        format={formatPlate} parse={parsePlate}
                         hint="Affichée formatée, stockée compacte, saisie filtrée" />
                 </Section>
 
@@ -111,7 +111,7 @@ export function WithoutSlzPage({ id, record }: { id: string; record?: VehicleOrd
                         <SelectField mode={mode} name="version" label="Version" field={field("version")} />
                         <TextField mode={mode} name="category" label="Catégorie" hint="Dérivée de la version" field={field("category")} />
                     </Row>
-                    <TextField mode={mode} name="vin" label="VIN" placeholder="1HGCM82633A004352" maxLength={17} hint="17 caractères, clé de contrôle ISO 3779 en 9ᵉ position" field={field("vin")} />
+                    <TextField mode={mode} name="vin" label="VIN" placeholder="1HGCM82633A004352" maxLength={17} parse={parseVin} hint="17 caractères, clé de contrôle ISO 3779 en 9ᵉ position" field={field("vin")} />
                 </Section>
 
                 <Section title="Équipe">
@@ -132,7 +132,7 @@ export function WithoutSlzPage({ id, record }: { id: string; record?: VehicleOrd
 
                 <Section title="Reprise" hidden={field("tradeIn").hidden}>
                     <CheckField mode={mode} name="tradeIn" label="Reprise de l'ancien véhicule" field={field("tradeIn")} />
-                    <TextField mode={mode} name="tradeInPlate" label="Plaque reprise" format={formatPlate} parse={plateInput} field={field("tradeInPlate")} />
+                    <TextField mode={mode} name="tradeInPlate" label="Plaque reprise" format={formatPlate} parse={parsePlate} field={field("tradeInPlate")} />
                 </Section>
 
                 <Section title="Interne" hidden={field("internalNote").hidden}>

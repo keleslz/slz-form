@@ -57,7 +57,7 @@ import {
     tradeInPlateRules,
     vinRules,
 } from "@/form/validator";
-import { formatPlate, plateInput } from "@/formatter";
+import { formatPhone, formatPlate, parsePhone, parsePlate, parseVin, trimValue } from "@/formatter";
 import { CheckField, HiddenField, NumberField, Row, Section, SelectField, TextField, WitnessedSection } from "./field";
 import { openOrder, server } from "./form";
 import { OrderActions } from "./OrderActions";
@@ -128,10 +128,10 @@ export function WithSlzPage({ id, record }: { id: string; record?: VehicleOrderR
                 </Section>
 
                 <Section title="Client">
-                    <TextField form="vehicle-order" name="customerEmail" label="Email" kind="email" validator={emailRules}
+                    <TextField form="vehicle-order" name="customerEmail" label="Email" kind="email" parse={trimValue} validator={emailRules}
                         behaviors={[lockOnWeb, prefillCustomerEmailFromDraft, lockWhileCheckingOrder]} />
                     <Row>
-                        <TextField form="vehicle-order" name="customerPhone" label="Téléphone" kind="tel" placeholder="06 12 34 56 78" validator={phoneRules}
+                        <TextField form="vehicle-order" name="customerPhone" label="Téléphone" kind="tel" placeholder="06 12 34 56 78" format={formatPhone} parse={parsePhone} validator={phoneRules}
                             behaviors={[lockOnWeb, prefillCustomerPhoneFromDraft, lockWhileCheckingOrder]} />
                         <TextField form="vehicle-order" name="customerContact" label="Contact"
                             behaviors={[lockOnWeb, prefillCustomerContactFromDraft, lockWhileCheckingOrder]} />
@@ -146,12 +146,12 @@ export function WithSlzPage({ id, record }: { id: string; record?: VehicleOrderR
                             behaviors={[lockOnWeb, loadRegionOptions]} />
                     </Row>
                     <Row>
-                        <TextField form="vehicle-order" name="postcode" label="Code postal" hint="Format selon le pays ; vidé quand le pays change"
+                        <TextField form="vehicle-order" name="postcode" label="Code postal" parse={trimValue} hint="Format selon le pays ; vidé quand le pays change"
                             validator={postcodeRules} behaviors={[lockOnWeb, clearOnCountryChange]} />
                         <TextField form="vehicle-order" name="deliveryCity" label="Ville" behaviors={[lockOnWeb, clearOnCountryChange]} />
                     </Row>
                     <TextField form="vehicle-order" name="plate" label="Plaque" placeholder="AB-123-CD"
-                        format={formatPlate} parse={plateInput}
+                        format={formatPlate} parse={parsePlate}
                         validator={[plateRules, server.plate]} behaviors={[lockOnWeb, clearOnCountryChange]}
                         hint="Affichée formatée, stockée compacte, saisie filtrée" />
                 </Section>
@@ -197,7 +197,7 @@ export function WithSlzPage({ id, record }: { id: string; record?: VehicleOrderR
                         <TextField form="vehicle-order" name="category" label="Catégorie" hint="Dérivée de la version"
                             behaviors={[lockOnWeb, hideForTrainee, deriveCategoryFromVersion]} />
                     </Row>
-                    <TextField form="vehicle-order" name="vin" label="VIN" placeholder="1HGCM82633A004352" maxLength={17} hint="17 caractères, clé de contrôle ISO 3779 en 9ᵉ position"
+                    <TextField form="vehicle-order" name="vin" label="VIN" placeholder="1HGCM82633A004352" maxLength={17} parse={parseVin} hint="17 caractères, clé de contrôle ISO 3779 en 9ᵉ position"
                         validator={vinRules} behaviors={[lockOnWeb, hideForTrainee]} />
                 </Section>
 
@@ -225,7 +225,7 @@ export function WithSlzPage({ id, record }: { id: string; record?: VehicleOrderR
                 <WitnessedSection form="vehicle-order" title="Reprise" witness="tradeIn">
                     <CheckField form="vehicle-order" name="tradeIn" label="Reprise de l'ancien véhicule"
                         behaviors={[lockOnWeb, hideForTrainee, hideWithoutTradeIn]} />
-                    <TextField form="vehicle-order" name="tradeInPlate" label="Plaque reprise" format={formatPlate} parse={plateInput}
+                    <TextField form="vehicle-order" name="tradeInPlate" label="Plaque reprise" format={formatPlate} parse={parsePlate}
                         validator={tradeInPlateRules}
                         behaviors={[lockOnWeb, hideForTrainee, hideWithoutTradeIn, lockWithoutTradeIn]} />
                 </WitnessedSection>

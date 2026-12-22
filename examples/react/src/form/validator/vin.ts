@@ -18,7 +18,7 @@ const VIN_LETTERS: Readonly<Record<string, number>> = {
  * 9ᵉ position. `null` si le VIN n'a pas la forme attendue.
  */
 export function vinCheckDigit(vin: string): string | null {
-    const upper = vin.toUpperCase();
+    const upper = vin;
     if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(upper)) {
         return null;
     }
@@ -42,7 +42,7 @@ const VIN_LENGTH = 17;
  * `undefined` si le VIN est bon.
  */
 export function vinError(vin: string): string | undefined {
-    const upper = vin.toUpperCase();
+    const upper = vin; // la saisie est déjà en majuscules (`parseVin`) : le calcul ne met rien en forme
     if (upper.length !== VIN_LENGTH) {
         return `VIN : ${VIN_LENGTH} caractères attendus, ${upper.length} saisis`;
     }
