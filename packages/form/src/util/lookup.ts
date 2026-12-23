@@ -108,9 +108,13 @@ export function lookup<T = string>(
             if (value !== undefined && Object.is(ctx.getValue(), before)) {
                 ctx.setValue(value);
             }
-        } catch {
+        } catch (error) {
             // Un lookup qui échoue laisse la valeur en place : ce n'est pas une
-            // erreur de validation, et le Validator reste seul juge.
+            // erreur de validation, et le Validator reste seul juge. Mais il
+            // ne se tait pas : la failure se voit sur le champ (arbitrage 44).
+            if (fresh()) {
+                ctx.reportFailure(error, "lookup");
+            }
         }
 
         // Un run supplanté ne rend pas la main sur l'état : éteindre `loading`

@@ -57,6 +57,46 @@ A value refused by a rule is not an engine error: read it with
 `engineErrors` only contains what **threw**.
 :::
 
+## Failures: what broke around a field
+
+An engine error is a **design fault** or an uncaught crash. Most of what fails
+at runtime is neither: a fetch that rejects inside `loadOptions`, a lookup whose
+API is down, a remote rule that times out. The helpers catch those and leave the
+field in a sane state — empty list, value kept — and the engine catches what a
+hand-written hook throws. None of that is a validation issue: a failed load does
+not make the user's value wrong, so it never enters `errors` or the verdict.
+
+It is not swallowed either. Every caught failure is recorded **on the field**:
+
+```ts
+field.hasFlag("failed");     // at least one failure is recorded
+field.failures;              // [{ scope: "behavior", hook: "onMount", source: "loadOptions", error, at }]
+form.hasFlag("failed");      // any mounted field has one
+form.failures;               // keyed by field name
+```
+
+- `scope` says whether a behavior or a validator failed; `hook` which hook was
+  running (`validate` for a rule); `source` who failed — the helper, the rule's
+  class name, or the behavior's class name (`behavior` for a plain object).
+- A failure is **replaced** by the next reaction of the same source. For a
+  behavior, that is its next mount, change or dependency pass: when the list
+  reloads and succeeds, the failure is gone; a focus, a blur or a submit do not
+  touch it. For a rule, it is the next validation run, which a change, a blur, a
+  dependency change or a submit all trigger. `reset()` and unmounting clear
+  them all, and a pass that fails after a newer one has already replaced it
+  records nothing.
+- Rows of a repeatable list are not aggregated yet: `form.failures` and the
+  form's `failed` flag only read the form's own fields.
+- A behavior you write records one with `ctx.reportFailure(error, "my-source")`
+  after catching what its own code threw. A hook that throws without catching is
+  recorded by the engine, and also lands in `engineErrors` as a `hook-error`.
+- Failures live in the snapshot, so a view can show "list unavailable, retry",
+  and anything listening to the form or the register sees them — one place to
+  forward to an error tracker.
+
+A validator that crashes gets both: the blocking `unverified` issue in `errors`,
+and the failure that says why.
+
 ## What a record contains
 
 | Property | What it says |

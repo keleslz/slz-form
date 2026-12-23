@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type {
     ArrayNameOf,
+    FieldFailure,
     FieldsShape,
     FormController,
     FormFlag,
@@ -24,6 +25,8 @@ export interface UseFormResult {
     snapshot: FormSnapshot;
     values: Readonly<Record<string, unknown>>;
     errors: Readonly<Record<string, readonly string[]>>;
+    /** Ce qui a cassé, champ par champ, hors verdict. */
+    failures: Readonly<Record<string, readonly FieldFailure[]>>;
     flags: readonly FormFlag[];
     /** ET — le formulaire porte **tous** ces flags. */
     hasFlag: (...flags: FormFlag[]) => boolean;
@@ -98,6 +101,7 @@ export function hooksFor<TFields extends FieldsShape>(form: FormController<TFiel
             snapshot,
             values: snapshot.values,
             errors: snapshot.errors,
+            failures: snapshot.failures,
             flags: snapshot.flags,
             hasFlag,
             hasAny,

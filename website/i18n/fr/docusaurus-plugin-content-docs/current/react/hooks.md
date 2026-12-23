@@ -50,6 +50,7 @@ pour un champ que pilote l'utilisateur.
 | `hasFlag(...)` / `hasAny(...)` / `flags` | les [flags](../model/flags.md) du champ |
 | `ui` | les mêmes flags sous forme d'`UiState` (`validity`, `activity`, `markers`) |
 | `error` / `errors` / `warnings` / `issues` | les messages du validator — `issues` porte `severity` et `code` |
+| `failures` | ce qui a cassé autour du champ — un chargement, un lookup, une règle — avec son origine ; s'accompagne du flag `failed`, jamais dans le verdict |
 | `options` | la liste d'options |
 | `onChange(value)` / `onBlur()` / `onFocus()` | à brancher sur la saisie |
 | `controller` | le `FieldController` sous-jacent, pour tout le reste |
@@ -83,9 +84,10 @@ const { hasFlag, submit } = useForm();
 
 | Membre | Ce que c'est |
 |---|---|
-| `hasFlag(...)` / `hasAny(...)` / `flags` | les flags du formulaire : `valid` · `error`, `idle` · `submitting` · `submitted`, `loading`, `touched` |
+| `hasFlag(...)` / `hasAny(...)` / `flags` | les flags du formulaire : `valid` · `error`, `idle` · `submitting` · `submitted`, `loading`, `touched`, `failed` |
 | `values` | le payload, comme `form.values()` |
 | `errors` | les messages bloquants, indexés par nom de champ |
+| `failures` | ce qui a cassé, indexé par nom de champ ; les lignes d'une liste répétable ne sont pas encore agrégées — voir [Les erreurs du moteur](../guides/engine-errors.md#les-failures--ce-qui-a-cassé-autour-dun-champ) |
 | `snapshot` | le `FormSnapshot` complet, dont `snapshot.arrays` pour les listes |
 | `submit()` | la [porte de soumission](../guides/submit.md) — `Promise<boolean>` |
 | `reset()` | fait repartir le formulaire de zéro |

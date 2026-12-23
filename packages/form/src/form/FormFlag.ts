@@ -19,9 +19,10 @@ export type FormSubmissionFlag = FormStatus;
  * Flags cumulés :
  *
  * - `loading` — un travail asynchrone est en vol quelque part ;
- * - `touched` — au moins un champ a été touché.
+ * - `touched` — au moins un champ a été touché ;
+ * - `failed` — au moins un champ monté porte une failure (invariant 40).
  */
-export type FormMarkerFlag = "loading" | "touched";
+export type FormMarkerFlag = "loading" | "touched" | "failed";
 
 /**
  * Le vocabulaire d'un formulaire est **clos**, contrairement à celui d'un champ.

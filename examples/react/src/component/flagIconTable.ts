@@ -5,6 +5,7 @@ export const FLAG_ICONS: readonly { readonly flag: string; readonly icon: string
     { flag: "locked", icon: "🔒", label: "verrouillé" },
     { flag: "readonly", icon: "👁", label: "lecture seule" },
     { flag: "loading", icon: "⏳", label: "en vol" },
+    { flag: "failed", icon: "⚠", label: "a échoué : voir l'onglet Erreurs" },
     { flag: "required", icon: "✱", label: "obligatoire" },
     { flag: "touched", icon: "✎", label: "touché" },
     { flag: "focused", icon: "◉", label: "a le focus" },

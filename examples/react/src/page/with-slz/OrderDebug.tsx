@@ -1,5 +1,6 @@
 import { apiCalls } from "@/api";
 import { DebugLegend } from "@/component/DebugLegend";
+import { DebugErrors } from "@/component/DebugErrors";
 import { DebugGraph } from "@/component/DebugGraph";
 import { DebugObject } from "@/component/DebugObject";
 import { DebugTabs } from "@/component/DebugTabs";
@@ -27,6 +28,7 @@ export function OrderDebug() {
         flags: snapshot.flags,
         values: snapshot.values,
         errors: snapshot.errors,
+        failures: snapshot.failures,
         fields: snapshot.fields.map((field) => ({
             name: field.name,
             value: field.value,
@@ -88,6 +90,7 @@ export function OrderDebug() {
                     </table>
                 ) },
                 { id: "graph", label: "Dépendances", content: <DebugGraph edges={edges} /> },
+                { id: "errors", label: "Erreurs", content: <DebugErrors fields={snapshot.fields} engineErrors={vehicleOrderForm.engineErrors} /> },
                 { id: "object", label: "Objet", content: <DebugObject value={object} /> },
             ]} />
 

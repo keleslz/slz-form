@@ -6,6 +6,7 @@ import {
     FormController,
     IValidator,
     type FieldArray,
+    type IBehavior,
     type ValidationReport,
 } from "slz-form";
 import { hooksFor } from "../src/hooksFor";
@@ -227,6 +228,39 @@ describe("useForm", () => {
             await tick();
         });
         expect(screen.getByTestId("valid").textContent).toBe("true");
+    });
+
+    it("expose les failures du champ et du formulaire, avec le flag failed", async () => {
+        const broken: IBehavior<string> = {
+            onMount: async (ctx) => {
+                try {
+                    await Promise.reject(new Error("liste indisponible"));
+                } catch (error) {
+                    ctx.reportFailure(error, "catalog");
+                }
+                return undefined;
+            },
+        };
+        const form = new FormController<{ a: string }>({ name: "r-failures" });
+        const { useField, useForm } = hooksFor(form);
+
+        function View(): React.ReactElement {
+            const field = useField({ name: "a", behaviors: [broken] });
+            const state = useForm();
+            return (
+                <div>
+                    <span data-testid="field">{field.failures.map((failure) => failure.source).join(",")}</span>
+                    <span data-testid="form">{Object.keys(state.failures).join(",")}</span>
+                    <span data-testid="failed">{String(state.hasFlag("failed"))}</span>
+                </div>
+            );
+        }
+
+        render(<View />);
+        await act(async () => { await tick(); });
+        expect(screen.getByTestId("field").textContent).toBe("catalog");
+        expect(screen.getByTestId("form").textContent).toBe("a");
+        expect(screen.getByTestId("failed").textContent).toBe("true");
     });
 });
 

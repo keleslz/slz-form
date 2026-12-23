@@ -50,6 +50,7 @@ key out for a field the user drives.
 | `hasFlag(...)` / `hasAny(...)` / `flags` | the field's [flags](../model/flags.md) |
 | `ui` | the same flags as a `UiState` (`validity`, `activity`, `markers`) |
 | `error` / `errors` / `warnings` / `issues` | the validator's messages — `issues` carries `severity` and `code` |
+| `failures` | what broke around the field — a load, a lookup, a rule — with its origin; comes with the `failed` flag, never part of the verdict |
 | `options` | the option list |
 | `onChange(value)` / `onBlur()` / `onFocus()` | wire them to the input |
 | `controller` | the underlying `FieldController`, for anything else |
@@ -82,9 +83,10 @@ const { hasFlag, submit } = useForm();
 
 | Member | What it is |
 |---|---|
-| `hasFlag(...)` / `hasAny(...)` / `flags` | the form's flags: `valid` · `error`, `idle` · `submitting` · `submitted`, `loading`, `touched` |
+| `hasFlag(...)` / `hasAny(...)` / `flags` | the form's flags: `valid` · `error`, `idle` · `submitting` · `submitted`, `loading`, `touched`, `failed` |
 | `values` | the payload, as in `form.values()` |
 | `errors` | blocking messages, keyed by field name |
+| `failures` | what broke, keyed by field name; rows of a repeatable list are not aggregated yet — see [Engine errors](../guides/engine-errors.md#failures-what-broke-around-a-field) |
 | `snapshot` | the whole `FormSnapshot`, including `snapshot.arrays` for lists |
 | `submit()` | the [submission gate](../guides/submit.md) — `Promise<boolean>` |
 | `reset()` | starts the form over |

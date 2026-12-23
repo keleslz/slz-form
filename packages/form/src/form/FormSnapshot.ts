@@ -1,3 +1,4 @@
+import type { FieldFailure } from "../error/FieldFailure";
 import type { FormFlag } from "./FormFlag";
 import type { UiState } from "../state";
 import type { FormStatus } from "./FormView";
@@ -12,6 +13,8 @@ export interface FieldSummary {
      * bloque pas » — le flag `error`, lui, dit seulement ce qu'on affiche.
      */
     readonly errors: readonly string[];
+    /** Ce qui a cassé autour du champ, hors verdict (invariant 40). */
+    readonly failures: readonly FieldFailure[];
 }
 
 /** Une liste de lignes, vue du formulaire parent. */
@@ -77,6 +80,9 @@ export class FormSnapshot {
         if (this.isTouched) {
             flags.push("touched");
         }
+        if (this.hasFailures) {
+            flags.push("failed");
+        }
         return flags;
     }
 
@@ -104,6 +110,21 @@ export class FormSnapshot {
             }
         }
         return errors;
+    }
+
+    /**
+     * Ce qui a cassé, champ par champ, sur les champs **montés** — masqués
+     * compris : une liste qui n'a pas pu charger a échoué, visible ou non. Hors
+     * verdict, et absent des listes répétables pour l'instant (arbitrage 44).
+     */
+    get failures(): Readonly<Record<string, readonly FieldFailure[]>> {
+        const failures: Record<string, readonly FieldFailure[]> = {};
+        for (const field of this.mounted) {
+            if (field.failures.length > 0) {
+                failures[field.name] = field.failures;
+            }
+        }
+        return failures;
     }
 
     field(name: string): FieldSummary | null {
@@ -185,6 +206,10 @@ export class FormSnapshot {
             || this.arrays.some((rows) => rows.ui.hasFlag("loading"));
     }
 
+    private get hasFailures(): boolean {
+        return this.mounted.some((field) => field.failures.length > 0);
+    }
+
     private get isTouched(): boolean {
         return this.fields.some((field) => field.ui.hasFlag("touched"));
     }
@@ -198,6 +223,8 @@ export class FormSnapshot {
                 return this.isLoading;
             case "touched":
                 return this.isTouched;
+            case "failed":
+                return this.hasFailures;
             default:
                 return this.status === flag;
         }
@@ -211,7 +238,9 @@ function sameSummary(a: FieldSummary, b: FieldSummary | undefined): boolean {
         && a.name === b.name
         && Object.is(a.value, b.value)
         && a.ui.equals(b.ui)
-        && sameMessages(a.errors, b.errors);
+        && sameMessages(a.errors, b.errors)
+        && a.failures.length === b.failures.length
+        && a.failures.every((failure, i) => failure === b.failures[i]);
 }
 
 function sameArray(a: ArraySummary, b: ArraySummary | undefined): boolean {

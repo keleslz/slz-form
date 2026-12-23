@@ -340,6 +340,8 @@ export class FormController<TFields extends FieldsShape = FieldsShape> implement
             ui,
             errors,
             issues: [],
+            // Une liste n'agrège pas encore les failures de ses lignes (arbitrage 44).
+            failures: [],
             options: [],
             hasFlag: (...flags) => ui.hasFlag(...flags),
             hasAny: (...flags) => ui.hasAny(...flags),
@@ -681,6 +683,7 @@ export class FormController<TFields extends FieldsShape = FieldsShape> implement
                 value: snapshot.value,
                 ui: snapshot.ui,
                 errors: snapshot.errors,
+                failures: snapshot.failures,
             });
         }
         const arrays = [...this.arrays.entries()].map(([name, rows]) => ({

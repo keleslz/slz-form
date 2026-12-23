@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type {
+    AnyUiFlag,
     FieldController,
+    FieldFailure,
     FieldOption,
     FormController,
     IBehavior,
     IValidator,
-    AnyUiFlag,
     OptionValue,
     UiState,
     ValidationIssue,
@@ -48,6 +49,8 @@ export interface UseFieldResult<V = string, M = never> {
     error: string | undefined;
     /** Tous les constats, bloquants ou non — avec leur `code` pour les router. */
     issues: readonly ValidationIssue[];
+    /** Ce qui a cassé autour du champ — un chargement, une règle — hors verdict. */
+    failures: readonly FieldFailure[];
     /** Les constats non bloquants. */
     warnings: readonly string[];
     ui: UiState;
@@ -135,6 +138,7 @@ export function useFieldOn<V, M>(
         errors: snapshot.errors,
         error: snapshot.error,
         issues: snapshot.issues,
+        failures: snapshot.failures,
         warnings: snapshot.warnings,
         ui: snapshot.ui,
         flags: snapshot.flags,

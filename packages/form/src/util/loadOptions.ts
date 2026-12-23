@@ -104,7 +104,10 @@ export function loadOptions<T = string, M = never>(
             }
         } catch (error) {
             if (fresh()) {
+                // Géré — la liste est vide, le champ repasse au repos — mais pas
+                // tu : la failure se voit sur le champ (arbitrage 44).
                 ctx.setOptions([]);
+                ctx.reportFailure(error, "loadOptions");
                 params.onError?.(error, ctx);
             }
         }

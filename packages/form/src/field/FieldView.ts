@@ -1,3 +1,4 @@
+import type { FieldFailure } from "../error/FieldFailure";
 import type { AnyUiFlag, UiState } from "../state";
 import type { ValidationIssue } from "../validator/ValidationIssue";
 import type { OptionValue } from "./Field";
@@ -21,6 +22,8 @@ export interface FieldView<T = unknown, M = never> {
     readonly ui: UiState;
     readonly errors: readonly string[];
     readonly issues: readonly ValidationIssue[];
+    /** Ce qui a cassé autour du champ, hors verdict (invariant 40). */
+    readonly failures: readonly FieldFailure[];
     readonly options: readonly FieldOption<OptionValue<T>, M>[];
     /** ET — le champ porte **tous** ces flags. */
     hasFlag(...flags: AnyUiFlag[]): boolean;

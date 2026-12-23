@@ -171,7 +171,7 @@ The vocabulary, and who is allowed to emit each flag:
 | `locked` | cumulative | Behaviors + Controller + view | greyed out, not editable |
 | `readonly` | cumulative | Behaviors + view | readable, selectable, not modifiable |
 | `invisible` | cumulative | Behaviors | not rendered — out of validity, still in the payload while mounted |
-| `required` · `touched` · `focused` · `mounted` · `submitting` | cumulative | the Controller | interaction and lifecycle |
+| `required` · `touched` · `focused` · `mounted` · `submitting` · `failed` | cumulative | the Controller | interaction, lifecycle, and what broke around the field (`field.failures`) |
 | *your application's* | cumulative | Behaviors — `ctx.state.mark("skeleton")` | your own words |
 
 `locked` and `readonly` are display flags: the engine does not refuse a write on

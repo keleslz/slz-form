@@ -293,6 +293,8 @@ body:has(.overlay.is-open) .page {
 }
 .debug__name:hover { border-color: var(--accent); }
 .debug__none { color: var(--muted); }
+.debug__subtitle { margin: .8rem 0 .3rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.debug__failure { white-space: normal; color: var(--danger, #b91c1c); }
 .debug__alone { margin: .6rem 0 0; font-size: .74rem; }
 
 .debug__object {
