@@ -59,6 +59,53 @@ Une valeur refusée par une règle n'est pas une erreur du moteur : lisez-la ave
 `engineErrors` ne contient que ce qui a **levé une erreur**.
 :::
 
+## Les failures : ce qui a cassé autour d'un champ
+
+Une erreur du moteur est une **faute de conception** ou un crash non attrapé.
+La plupart de ce qui échoue à l'exécution n'est ni l'un ni l'autre : un fetch
+qui rejette dans `loadOptions`, un lookup dont l'API est tombée, une règle
+distante qui expire. Les helpers attrapent ces échecs et laissent le champ dans
+un état sain — liste vide, valeur conservée —, et le moteur attrape ce qu'un
+hook écrit à la main lève. Rien de tout ça n'est un constat de validation : un
+chargement qui échoue ne rend pas la valeur de l'utilisateur fausse, donc ça
+n'entre jamais dans `errors` ni dans le verdict.
+
+Ce n'est pas avalé pour autant. Chaque échec attrapé est consigné **sur le
+champ** :
+
+```ts
+field.hasFlag("failed");     // au moins une failure est consignée
+field.failures;              // [{ scope: "behavior", hook: "onMount", source: "loadOptions", error, at }]
+form.hasFlag("failed");      // un champ monté en porte une
+form.failures;               // indexées par nom de champ
+```
+
+- `scope` dit si c'est un behavior ou un validator qui a échoué ; `hook` quel
+  hook tournait (`validate` pour une règle) ; `source` qui a échoué — le helper,
+  le nom de la classe de la règle, ou celui du behavior (`behavior` pour un
+  objet littéral).
+- Une failure est **remplacée** par la réaction suivante de la même source.
+  Pour un behavior, c'est sa passe de montage, de saisie ou de dépendance
+  suivante : quand la liste se recharge et réussit, elle disparaît ; un focus,
+  un blur ou un submit n'y touchent pas. Pour une règle, c'est le run de
+  validation suivant, que déclenchent une saisie, un blur, un changement de
+  dépendance ou un submit. `reset()` et le démontage effacent tout, et une
+  passe qui échoue après qu'une plus récente l'a déjà remplacée ne consigne
+  rien.
+- Les lignes d'une liste répétable ne sont pas encore agrégées : `form.failures`
+  et le flag `failed` du formulaire ne lisent que les champs du formulaire
+  lui-même.
+- Un behavior que vous écrivez en consigne une par
+  `ctx.reportFailure(error, "ma-source")` après avoir attrapé ce que son code a
+  levé. Un hook qui lève sans attraper est consigné par le moteur, et arrive
+  aussi dans `engineErrors` comme `hook-error`.
+- Les failures vivent dans le snapshot : une vue peut afficher « liste
+  indisponible, réessayer », et tout ce qui écoute le formulaire ou le registre
+  les voit — un seul endroit d'où les transmettre à un traqueur d'erreurs.
+
+Un validator qui casse a les deux : le constat bloquant `unverified` dans
+`errors`, et la failure qui dit pourquoi.
+
 ## Ce que contient un enregistrement
 
 | Propriété | Ce qu'elle dit |

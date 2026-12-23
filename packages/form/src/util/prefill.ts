@@ -17,8 +17,13 @@ export function prefill<T = string>(
                 if (!ctx.signal.aborted && value !== undefined) {
                     ctx.setValue(value);
                 }
-            } catch {
-                // Leave the field empty: a failed prefill is not a validation error.
+            } catch (error) {
+                // Le champ reste vide : un préremplissage qui échoue n'est pas une
+                // erreur de validation. Mais il ne se tait pas : la failure se
+                // voit sur le champ (arbitrage 44).
+                if (!ctx.signal.aborted) {
+                    ctx.reportFailure(error, "prefill");
+                }
             }
             return ctx.state.idle().unlock();
         },

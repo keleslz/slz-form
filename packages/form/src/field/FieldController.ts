@@ -21,12 +21,22 @@ import {
 } from "../validator";
 import type { FormView } from "../form/FormView";
 import type { FieldHost } from "./FieldHost";
+import type { FailureHook, FieldFailure } from "../error/FieldFailure";
 import type { OptionValue } from "./Field";
 import type { FieldOption } from "./FieldOption";
 import { FieldSnapshot } from "./FieldSnapshot";
 import type { AnyFieldView, FieldView } from "./FieldView";
 
 type Listener = () => void;
+
+/** D'où vient un échec de behavior : l'instance et le hook qui tournait. */
+interface FailureOrigin<T, M> {
+    readonly behavior: IBehavior<T, M>;
+    readonly hook: FailureHook;
+}
+
+/** La clé d'une failure : le behavior qui l'a consignée, ou `validator:<règle>`. */
+type FailureKey<T, M> = IBehavior<T, M> | `validator:${string}`;
 
 /**
  * Une passe d'un behavior : un appel de hook, et ce que **cette passe** a voulu.
@@ -39,6 +49,12 @@ type Listener = () => void;
  */
 interface Pass {
     readonly generation: number;
+    /**
+     * La réaction de la source quand la passe s'ouvre. Une passe périmée — un
+     * montage, une saisie ou une dépendance plus récents ont rejoué la source
+     * depuis — ne consigne plus de failure en retombant (arbitrage 44).
+     */
+    readonly reaction: number;
     /**
      * Personne ne viendra la refermer en retombant : c'est le retour au repos
      * qui s'en charge. Un hook synchrone qui ouvre une attente, un `ctx.push`
@@ -63,12 +79,6 @@ interface Pass {
      */
     wantsLoading: boolean;
 }
-
-/**
- * Quel champ possède quel validator. Une `WeakMap` : elle ne retient rien et ne
- * pèse pas sur la durée de vie des instances.
- */
-const OWNERS = new WeakMap<object, string>();
 
 export interface FieldParams<T = string, M = never> {
     name: string;
@@ -108,6 +118,14 @@ export interface FieldUpdate<T = string, M = never> {
  * (invariant 17).
  */
 export class FieldController<T = string, M = never> {
+    /** Les hooks qui refont le travail d'un behavior : une passe de l'un d'eux remplace sa failure. */
+    private static readonly REPLACING_HOOKS: readonly FailureHook[] = ["onMount", "onChange", "onDependencyChanged"];
+    /**
+     * Quel champ possède quel validator. Une `WeakMap` : elle ne retient rien
+     * et ne pèse pas sur la durée de vie des instances.
+     */
+    private static readonly OWNERS = new WeakMap<object, string>();
+
     readonly name: string;
 
     private readonly lifecycle = new Lifecycle();
@@ -139,6 +157,20 @@ export class FieldController<T = string, M = never> {
     private readonly listeners = new Set<Listener>();
 
     private host: FieldHost | null = null;
+    /**
+     * Ce qui a cassé autour du champ, **une failure par source** : la clé est le
+     * behavior, ou `validator:<règle>`. Une passe suivante de la même source la
+     * remplace ; `reset()` et `unmount()` vident tout (arbitrage 44).
+     */
+    private readonly failures = new Map<FailureKey<T, M>, FieldFailure>();
+    /**
+     * Par behavior, le compte de ses réactions — montage, saisie, dépendance.
+     * Ce qu'une passe ouverte avant la dernière réaction aurait à consigner a
+     * déjà été remplacé.
+     */
+    private readonly reactions = new Map<IBehavior<T, M>, number>();
+    /** Le run de validation courant : un run périmé qui casse ne consigne rien sur le champ. */
+    private validationRun = 0;
     private required: boolean;
     private readonly requiredMessage?: string;
     private readonly requiredTrue?: boolean;
@@ -187,7 +219,7 @@ export class FieldController<T = string, M = never> {
         // partage — le dernier verdict écrasait celui de l'autre ligne, jusqu'à
         // faire accepter une valeur explicitement refusée.
         const identity = `${host.formView().name}.${this.name}`;
-        const owner = OWNERS.get(this.validator);
+        const owner = FieldController.OWNERS.get(this.validator);
         if (owner !== undefined && owner !== identity) {
             throw new Error(
                 `[slz] Validator already used by field "${owner}": an IValidator holds its own `
@@ -195,7 +227,7 @@ export class FieldController<T = string, M = never> {
                 + "compose it — the members of a composite may be shared.",
             );
         }
-        OWNERS.set(this.validator, identity);
+        FieldController.OWNERS.set(this.validator, identity);
 
         if (this.host && this.host !== host) {
             throw new Error(`[slz] Field "${this.name}" is already attached to another form.`);
@@ -298,11 +330,11 @@ export class FieldController<T = string, M = never> {
             // les champs suivants montés, ce champ-ci en zombie — démonté mais
             // publiant encore `mounted` — et les abonnements du validator en
             // fuite.
-            const ctx = this.buildContext(behavior, this.abort.signal, null);
+            const ctx = this.buildContext(behavior, this.abort.signal, null, "onUnmount");
             // `invoke` couvre le throw synchrone ; le `catch` couvre le hook
             // écrit `async`, dont le rejet serait sinon une promesse non
             // rattrapée — c'est-à-dire la fin du process sous Node.
-            const result = this.invoke(() => behavior.onUnmount?.(ctx));
+            const result = this.invoke(() => behavior.onUnmount?.(ctx), { behavior, hook: "onUnmount" });
             this.invoke(() => {
                 if (isPromise(result)) {
                     // `Promise.resolve` et non `result.catch` : `isPromise` ne
@@ -320,6 +352,12 @@ export class FieldController<T = string, M = never> {
                 return undefined;
             });
         }
+        // Un champ démonté ne porte plus de failure — y compris celle qu'un
+        // `onUnmount` synchrone vient de consigner (arbitrage 44).
+        this.failures.clear();
+        // Et un run de validation encore en vol n'en consignera pas une en
+        // retombant : il est périmé.
+        this.validationRun += 1;
         // Un démontage en vol laissait la tranche sur `loading` + `locked` :
         // le signal est avorté, donc plus rien ne viendrait la libérer.
         for (const behavior of this.behaviors) {
@@ -467,6 +505,7 @@ export class FieldController<T = string, M = never> {
         this.focused = false;
         this.validity = "pristine";
         this.validator.reset();
+        this.failures.clear();
         for (const behavior of this.behaviors) {
             this.statesByBehavior.set(behavior, BehaviorState.neutral);
         }
@@ -522,6 +561,7 @@ export class FieldController<T = string, M = never> {
             ui: snapshot.ui,
             errors: snapshot.errors,
             issues: snapshot.issues,
+            failures: snapshot.failures,
             options: snapshot.options,
             hasFlag: (...flags) => snapshot.hasFlag(...flags),
             hasAny: (...flags) => snapshot.hasAny(...flags),
@@ -550,7 +590,7 @@ export class FieldController<T = string, M = never> {
             if (!woken) {
                 continue;
             }
-            this.dispatch(behavior, signal, (ctx) => behavior.onDependencyChanged?.(ctx, dependency));
+            this.dispatch(behavior, signal, "onDependencyChanged", behavior.onDependencyChanged !== undefined, (ctx) => behavior.onDependencyChanged?.(ctx, dependency));
         }
 
         // Le validator observe lui aussi : une règle croisée doit être rejouée
@@ -599,7 +639,13 @@ export class FieldController<T = string, M = never> {
             requiredMessage: this.requiredMessage,
             requiredTrue: this.requiredTrue,
         });
-        await this.validator.handle(this.value, this.buildValidationContext());
+        for (const key of [...this.failures.keys()]) {
+            if (typeof key === "string") {
+                this.failures.delete(key);
+            }
+        }
+        const run = ++this.validationRun;
+        await this.validator.handle(this.value, this.buildValidationContext(run));
         this.commit();
     }
 
@@ -608,7 +654,7 @@ export class FieldController<T = string, M = never> {
      * rien d'autre. Aucune méthode de mutation (invariant 8), et `watched()`
      * refuse un nom non déclaré (invariants 7, 23).
      */
-    private buildValidationContext(): ValidationContext {
+    private buildValidationContext(run: number): ValidationContext {
         const watch = this.validator.watch ?? [];
         // eslint-disable-next-line @typescript-eslint/no-this-alias -- object-literal getters need the instance captured
         const field = this;
@@ -631,14 +677,17 @@ export class FieldController<T = string, M = never> {
             },
             // Le sink du validator : ce qu'une règle casse est routé vers le
             // formulaire, `scope: "validator"`, jamais journalisé.
-            reportFailure: (rule, error) => this.routeValidatorError(rule, error),
+            // Un run supplanté par un plus récent ne consigne rien sur le champ :
+            // le verdict affiché est celui du run récent, la failure le serait d'un
+            // autre. Il est toujours routé vers `engineErrors`.
+            reportFailure: (rule, error) => this.routeValidatorError(rule, error, run === this.validationRun),
         };
     }
 
     private run(hook: BehaviorHook): void {
         const signal = this.abort.signal;
         for (const behavior of this.behaviors) {
-            this.dispatch(behavior, signal, (ctx) => behavior[hook]?.(ctx));
+            this.dispatch(behavior, signal, hook, behavior[hook] !== undefined, (ctx) => behavior[hook]?.(ctx));
         }
         this.commit();
     }
@@ -650,13 +699,23 @@ export class FieldController<T = string, M = never> {
      * la revalidation qui suit, ni la file de propagation du formulaire : un
      * bug local resterait local.
      */
-    private invoke(hook: () => BehaviorResult): BehaviorResult {
+    private invoke(hook: () => BehaviorResult, origin?: FailureOrigin<T, M>): BehaviorResult {
         try {
             return hook();
         } catch (error) {
-            this.routeBehaviorError(error);
+            this.routeBehaviorError(error, origin);
             return undefined;
         }
+    }
+
+    /**
+     * Consigne une failure sur le champ et la publie (invariant 40). La clé
+     * désigne la source — le behavior, ou `validator:<règle>` — pour que la
+     * passe suivante de cette source la remplace.
+     */
+    private recordFailure(key: FailureKey<T, M>, failure: FieldFailure): void {
+        this.failures.set(key, failure);
+        this.commit();
     }
 
     /**
@@ -666,7 +725,17 @@ export class FieldController<T = string, M = never> {
      * moteur donne `guard-violation`, tout le reste `hook-error`. Sans host —
      * champ jamais rattaché à un formulaire —, silence assumé : personne n'écoute.
      */
-    private routeBehaviorError(error: unknown): void {
+    private routeBehaviorError(error: unknown, origin?: FailureOrigin<T, M>): void {
+        // Sur le champ d'abord : c'est là que la vue et le debugger regardent.
+        if (origin) {
+            this.recordFailure(origin.behavior, {
+                scope: "behavior",
+                hook: origin.hook,
+                source: FieldController.behaviorName(origin.behavior),
+                error,
+                at: Date.now(),
+            });
+        }
         this.host?.reportEngineError({
             scope: "behavior",
             kind: engineErrorKind(error),
@@ -677,7 +746,16 @@ export class FieldController<T = string, M = never> {
     }
 
     /** Route l'échec d'une règle vers le formulaire — `scope: "validator"`. */
-    private routeValidatorError(rule: string, error: unknown): void {
+    private routeValidatorError(rule: string, error: unknown, current = true): void {
+        if (current) {
+            this.recordFailure(`validator:${rule}`, {
+                scope: "validator",
+                hook: "validate",
+                source: rule,
+                error,
+                at: Date.now(),
+            });
+        }
         this.host?.reportEngineError({
             scope: "validator",
             kind: engineErrorKind(error),
@@ -691,7 +769,7 @@ export class FieldController<T = string, M = never> {
     private runChange(value: T | undefined): void {
         const signal = this.abort.signal;
         for (const behavior of this.behaviors) {
-            this.dispatch(behavior, signal, (ctx) => behavior.onChange?.(ctx, value));
+            this.dispatch(behavior, signal, "onChange", behavior.onChange !== undefined, (ctx) => behavior.onChange?.(ctx, value));
         }
         this.commit();
     }
@@ -707,10 +785,23 @@ export class FieldController<T = string, M = never> {
     private dispatch(
         behavior: IBehavior<T, M>,
         signal: AbortSignal,
+        hook: FailureHook,
+        implemented: boolean,
         call: (ctx: BehaviorContext<T, M>) => BehaviorResult,
     ): void {
+        // Une passe nouvelle de la même source remplace ce qu'elle avait consigné :
+        // effacer à la **fin** aurait effacé ce qu'un helper qui attrape venait
+        // d'écrire, puisque sa passe se termine normalement (arbitrage 44). Mais
+        // seulement pour une **réaction** que la source joue — montage, saisie,
+        // dépendance : `run` dispatche tous les behaviors, et un `focus`, un
+        // `blur` ou le flush d'un `submit` ne refont pas le travail qui a échoué.
+        if (implemented && FieldController.REPLACING_HOOKS.includes(hook)) {
+            this.failures.delete(behavior);
+            this.reactions.set(behavior, this.reactionOf(behavior) + 1);
+        }
         const pass: Pass = {
             generation: this.generationOf(behavior),
+            reaction: this.reactionOf(behavior),
             detached: false,
             added: new Set<AnyUiFlag>(),
             wantsLoading: false,
@@ -719,9 +810,9 @@ export class FieldController<T = string, M = never> {
 
         // Le contexte est construit **ici**, avec sa passe : c'est ce qui permet
         // à `ctx.push` de dire qui écrit au lieu de le laisser deviner.
-        const ctx = this.buildContext(behavior, signal, pass);
-        const result = this.invoke(() => call(ctx));
-        this.apply(behavior, result, signal, pass);
+        const ctx = this.buildContext(behavior, signal, pass, hook);
+        const result = this.invoke(() => call(ctx), { behavior, hook });
+        this.apply(behavior, result, signal, pass, hook);
 
         if (isPromise(result)) {
             return;
@@ -805,6 +896,7 @@ export class FieldController<T = string, M = never> {
         result: BehaviorResult,
         signal: AbortSignal,
         pass: Pass,
+        hook: FailureHook,
     ): void {
         if (result instanceof BehaviorState) {
             this.setSlice(behavior, result, pass);
@@ -870,8 +962,11 @@ export class FieldController<T = string, M = never> {
                     this.release(behavior, pass);
                     // Et il est routé vers le formulaire : le chemin synchrone
                     // passe par `invoke`, qui route aussi. Se taire ici rendait
-                    // un behavior asynchrone définitivement muet.
-                    this.routeBehaviorError(error);
+                    // un behavior asynchrone définitivement muet. Une passe
+                    // périmée — une réaction plus récente de la même source a
+                    // déjà remplacé sa failure — est routée mais pas consignée :
+                    // sinon elle rallumait `failed` après un succès (arbitrage 44).
+                    this.routeBehaviorError(error, this.stale(behavior, pass) ? undefined : { behavior, hook });
                     this.commit();
                 },
             );
@@ -955,6 +1050,15 @@ export class FieldController<T = string, M = never> {
         return this.generations.get(behavior) ?? 0;
     }
 
+    private reactionOf(behavior: IBehavior<T, M>): number {
+        return this.reactions.get(behavior) ?? 0;
+    }
+
+    /** Vrai si la source a rejoué — montage, saisie, dépendance — depuis l'ouverture de cette passe. */
+    private stale(behavior: IBehavior<T, M>, pass: Pass): boolean {
+        return pass.reaction !== this.reactionOf(behavior);
+    }
+
     /** Ouvre une passe neuve : ce que la précédente écrirait encore est ignoré. */
     private supersede(behavior: IBehavior<T, M>): void {
         this.generations.set(behavior, this.generationOf(behavior) + 1);
@@ -986,6 +1090,7 @@ export class FieldController<T = string, M = never> {
         behavior: IBehavior<T, M>,
         signal: AbortSignal,
         pass: Pass | null,
+        hook: FailureHook,
     ): BehaviorContext<T, M> {
         const watch = (behavior.watch ?? []).map(watchedName);
         // La génération de la passe qui reçoit ce contexte : ce qu'écrit une
@@ -1057,6 +1162,20 @@ export class FieldController<T = string, M = never> {
                 this.setSlice(behavior, state, pass);
                 this.commit();
             },
+            reportFailure: (error, source) => {
+                // Supplantée, ou périmée par une réaction plus récente de la
+                // même source : ce qu'elle a à dire a déjà été remplacé.
+                if (superseded() || (pass !== null && this.stale(behavior, pass))) {
+                    return;
+                }
+                this.recordFailure(behavior, {
+                    scope: "behavior",
+                    hook,
+                    source: source ?? FieldController.behaviorName(behavior),
+                    error,
+                    at: Date.now(),
+                });
+            },
         };
     }
 
@@ -1099,6 +1218,7 @@ export class FieldController<T = string, M = never> {
                 this.ownMarkers(),
             ),
             issues: state.issues,
+            failures: [...this.failures.values()],
             options: this.options,
         });
     }
@@ -1129,6 +1249,9 @@ export class FieldController<T = string, M = never> {
         if (this.required) {
             flags.push("required");
         }
+        if (this.failures.size > 0) {
+            flags.push("failed");
+        }
         if (this.touched) {
             flags.push("touched");
         }
@@ -1156,6 +1279,16 @@ export class FieldController<T = string, M = never> {
             case "pristine":
                 return "pristine";
         }
+    }
+
+    /**
+     * Le nom d'un behavior pour une failure : sa classe, ou `behavior` pour un
+     * littéral — ou un objet sans prototype, qui n'a pas de `constructor`. Ne
+     * lève jamais : on est dans le `catch` d'`invoke`.
+     */
+    private static behaviorName(behavior: object): string {
+        const ctor: unknown = behavior.constructor;
+        return typeof ctor === "function" && ctor !== Object && ctor.name !== "" ? ctor.name : "behavior";
     }
 }
 

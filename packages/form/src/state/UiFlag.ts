@@ -27,7 +27,9 @@ export type ActivityFlag = "idle" | "loading";
  * - `required` le déclare obligatoire ;
  * - `touched` / `focused` disent l'interaction ;
  * - `mounted` dit qu'il fait partie du formulaire qu'on remplit ;
- * - `submitting` dit que le formulaire est en train de partir.
+ * - `submitting` dit que le formulaire est en train de partir ;
+ * - `failed` dit que quelque chose a cassé autour du champ — une `failure`
+ *   est consignée, hors verdict (invariant 40).
  */
 export type MarkerFlag =
     | "locked"
@@ -37,7 +39,8 @@ export type MarkerFlag =
     | "touched"
     | "focused"
     | "mounted"
-    | "submitting";
+    | "submitting"
+    | "failed";
 
 /** Le vocabulaire du moteur, à plat : ce que `hasFlag(...)` connaît d'avance. */
 export type UiFlag = ValidityFlag | ActivityFlag | MarkerFlag;
@@ -64,6 +67,7 @@ export const MARKER_FLAGS: readonly MarkerFlag[] = [
     "focused",
     "mounted",
     "submitting",
+    "failed",
 ];
 
 /**

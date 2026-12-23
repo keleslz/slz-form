@@ -42,6 +42,7 @@ The same two functions exist on a field (`FieldController`, its snapshot, and
 | `focused` | cumulative | the engine | the field has focus |
 | `mounted` | cumulative | the engine | the field is part of the form being filled |
 | `submitting` | cumulative | the engine | the form is being submitted; comes with `locked` |
+| `failed` | cumulative | the engine | something broke around the field — a load, a lookup, a rule — see [failures](../guides/engine-errors.md#failures-what-broke-around-a-field); never part of the verdict |
 | *your own words* | cumulative | behaviors — `ctx.state.mark("skeleton")` | see [Your own flags](../guides/your-own-flags.md) |
 
 :::caution `locked` and `readonly` are display flags
@@ -73,6 +74,7 @@ A form uses the same words, with one difference explained below.
 | `idle` · `submitting` · `submitted` | one at a time | where the submission stands |
 | `loading` | cumulative | a mounted field, or a row, has work in flight |
 | `touched` | cumulative | at least one field has been touched |
+| `failed` | cumulative | at least one mounted field records a failure |
 
 ```ts
 form.snapshot.hasFlag("valid", "idle")   // nothing blocks, and the form is neither submitting nor already submitted

@@ -455,4 +455,263 @@ describe("parité — ce qui exigeait de modifier le cœur", () => {
         expect(end.snapshot.errors).toEqual([]);
         expect(form.engineErrors).toEqual([]);
     });
+
+    it("un chargement qui échoue se voit sur le champ, hors verdict, et ne se tait pas", async () => {
+        const { loadOptions } = behaviorsFor<{ brand: string; model: string }>();
+        let failing = true;
+        const models = loadOptions({
+            field: "model",
+            watch: ["brand"],
+            fetch: ({ brand }) => (failing
+                ? Promise.reject(new Error("réseau tombé"))
+                : Promise.resolve([{ value: `${brand ?? ""}-1`, label: "1" }])),
+        });
+        const form = new FormController<{ brand: string; model: string }>({ name: "p-failures-load" });
+        const brand = form.field("brand", { initialValue: "aurora" });
+        const model = form.field("model", { behaviors: [models] });
+        brand.mount();
+        model.mount();
+        form.mount();
+        await wait(20);
+
+        // Géré : liste vide, champ au repos, aucun constat — la saisie n'est pas fausse.
+        expect(model.snapshot.options).toEqual([]);
+        expect(model.snapshot.hasFlag("loading")).toBe(false);
+        expect(model.snapshot.errors).toEqual([]);
+        expect(form.snapshot.hasFlag("valid")).toBe(true);
+        // Mais pas tu : la failure est sur le champ, avec son origine.
+        expect(model.snapshot.hasFlag("failed")).toBe(true);
+        expect(model.snapshot.failures.map(({ scope, hook, source }) => ({ scope, hook, source })))
+            .toEqual([{ scope: "behavior", hook: "onMount", source: "loadOptions" }]);
+        expect(model.snapshot.failures[0]?.error).toBeInstanceOf(Error);
+        // …agrégée sur le formulaire, visible de ce qui l'écoute, sans canal nouveau.
+        expect(form.snapshot.hasFlag("failed")).toBe(true);
+        expect(Object.keys(form.snapshot.failures)).toEqual(["model"]);
+        // Et `engineErrors` reste ce qu'il est : un helper qui gère ne le remplit pas.
+        expect(form.engineErrors).toEqual([]);
+
+        // La passe suivante de la même source remplace ce qu'elle avait consigné.
+        failing = false;
+        brand.change("borea");
+        await wait(20);
+        expect(model.snapshot.options.map((option) => option.value)).toEqual(["borea-1"]);
+        expect(model.snapshot.hasFlag("failed")).toBe(false);
+        expect(model.snapshot.failures).toEqual([]);
+        expect(form.snapshot.hasFlag("failed")).toBe(false);
+    });
+
+    it("un lookup qui rejette laisse la valeur et consigne ; un reset efface", async () => {
+        const { lookup } = behaviorsFor<{ postcode: string; city: string }>();
+        const cityOf = lookup({
+            field: "city",
+            watch: ["postcode"],
+            fetch: () => Promise.reject(new Error("503")),
+        });
+        const form = new FormController<{ postcode: string; city: string }>({ name: "p-failures-lookup" });
+        const postcode = form.field("postcode", {});
+        const city = form.field("city", { initialValue: "Lyon", behaviors: [cityOf] });
+        postcode.mount();
+        city.mount();
+        form.mount();
+
+        postcode.change("75001");
+        await wait(20);
+        expect(city.snapshot.value).toBe("Lyon");
+        expect(city.snapshot.hasFlag("locked")).toBe(false);
+        expect(city.snapshot.failures.map(({ hook, source }) => ({ hook, source })))
+            .toEqual([{ hook: "onDependencyChanged", source: "lookup" }]);
+
+        city.reset();
+        await wait(10);
+        expect(city.snapshot.failures).toEqual([]);
+        expect(city.snapshot.hasFlag("failed")).toBe(false);
+    });
+
+    it("une règle qui casse : « non vérifié » dans le verdict, la cause dans les failures, et `engineErrors` inchangé", async () => {
+        class Remote extends IValidator<string> {
+            protected async validate(): Promise<void> {
+                await wait(5);
+                throw new Error("timeout");
+            }
+        }
+        const form = new FormController<{ email: string }>({ name: "p-failures-rule" });
+        const email = form.field("email", { validator: new Remote() });
+        email.mount();
+        form.mount();
+        email.change("a@b.c");
+        await wait(30);
+
+        expect(email.snapshot.issues.map((issue) => issue.code)).toEqual(["unverified"]);
+        expect(email.snapshot.failures.map(({ scope, hook, source }) => ({ scope, hook, source })))
+            .toEqual([{ scope: "validator", hook: "validate", source: "Remote" }]);
+        expect(email.snapshot.hasFlag("failed")).toBe(true);
+        expect(form.engineErrors.map((error) => `${error.scope}/${error.kind}`)).toEqual(["validator/hook-error"]);
+    });
+
+    it("un behavior écrit à la main qui lève : consigné sur le champ **et** dans `engineErrors`", async () => {
+        class Boom extends Behavior<{ a: string }, string> {
+            override onMount(): BehaviorState {
+                throw new Error("bug applicatif");
+            }
+        }
+        const form = new FormController<{ a: string }>({ name: "p-failures-hook" });
+        const a = form.field("a", { behaviors: [new Boom()] });
+        a.mount();
+        form.mount();
+        await wait(10);
+
+        expect(a.snapshot.failures.map(({ hook, source }) => ({ hook, source }))).toEqual([{ hook: "onMount", source: "Boom" }]);
+        expect(form.engineErrors.map((error) => `${error.scope}/${error.kind}`)).toEqual(["behavior/hook-error"]);
+        // Toujours pas un constat : un behavior n'émet pas de validité (invariant 13).
+        expect(a.snapshot.errors).toEqual([]);
+    });
+
+    it("une failure survit aux hooks que sa source ne joue pas, et au submit", async () => {
+        const { loadOptions } = behaviorsFor<{ brand: string }>();
+        const brands = loadOptions({ field: "brand", fetch: () => Promise.reject(new Error("réseau tombé")) });
+        const form = new FormController<{ brand: string }>({ name: "p-failures-survive" });
+        const brand = form.field("brand", { behaviors: [brands] });
+        brand.mount();
+        form.mount();
+        await wait(20);
+        expect(brand.snapshot.hasFlag("failed")).toBe(true);
+
+        brand.focus();
+        brand.blur();
+        brand.change("x");
+        await wait(10);
+        expect(brand.snapshot.hasFlag("failed")).toBe(true);
+        await form.submit();
+        expect(brand.snapshot.hasFlag("failed")).toBe(true);
+        expect(brand.snapshot.failures).toHaveLength(1);
+    });
+
+    it("un run de validation périmé qui casse ne consigne rien : le verdict affiché et la failure vont ensemble", async () => {
+        let slow = true;
+        class Flaky extends IValidator<string> {
+            protected async validate(): Promise<void> {
+                if (slow) {
+                    slow = false;
+                    await wait(30);
+                    throw new Error("timeout du premier run");
+                }
+            }
+        }
+        const form = new FormController<{ a: string }>({ name: "p-failures-stale" });
+        const a = form.field("a", { validator: new Flaky() });
+        a.mount();
+        form.mount();
+        a.change("1");
+        await wait(5);
+        a.change("12");
+        await wait(60);
+
+        expect(a.snapshot.errors).toEqual([]);
+        expect(a.snapshot.failures).toEqual([]);
+        expect(a.snapshot.hasFlag("failed")).toBe(false);
+        // L'échec périmé reste visible du système : `engineErrors` l'a.
+        expect(form.engineErrors.map((error) => error.scope)).toEqual(["validator"]);
+    });
+
+    it("le démontage efface les failures, celle d'un `onUnmount` qui lève comprise", async () => {
+        const { prefill } = behaviorsFor<{ a: string }>();
+        const failing = prefill({ field: "a", fetch: () => Promise.reject(new Error("503")) });
+        const form = new FormController<{ a: string }>({ name: "p-failures-unmount" });
+        const a = form.field("a", { behaviors: [failing, { onUnmount: () => { throw new Error("cleanup"); } }] });
+        a.mount();
+        form.mount();
+        await wait(20);
+        expect(a.snapshot.failures.map((failure) => failure.source)).toEqual(["prefill"]);
+
+        a.unmount();
+        expect(a.snapshot.failures).toEqual([]);
+        expect(a.snapshot.hasFlag("failed")).toBe(false);
+    });
+
+    it("un behavior écrit à la main qui attrape consigne lui-même, avec sa source", async () => {
+        const catalog: IBehavior<string> = {
+            onMount: async (ctx) => {
+                try {
+                    await Promise.reject(new Error("catalogue indisponible"));
+                } catch (error) {
+                    ctx.reportFailure(error, "catalog");
+                }
+                return undefined;
+            },
+        };
+        const form = new FormController<{ a: string }>({ name: "p-failures-report" });
+        const a = form.field("a", { behaviors: [catalog] });
+        a.mount();
+        form.mount();
+        await wait(20);
+        expect(a.snapshot.failures.map(({ scope, hook, source }) => ({ scope, hook, source })))
+            .toEqual([{ scope: "behavior", hook: "onMount", source: "catalog" }]);
+        expect(a.snapshot.hasFlag("failed")).toBe(true);
+        // Géré par le behavior lui-même : rien dans `engineErrors`.
+        expect(form.engineErrors).toEqual([]);
+    });
+
+    it("une passe périmée qui échoue ne rallume pas la failure qu'une réaction plus récente a remplacée", async () => {
+        let calls = 0;
+        const slow: IBehavior<string> = {
+            onChange: () => {
+                calls += 1;
+                return calls === 1
+                    ? wait(40).then(() => { throw new Error("tard, et faux"); })
+                    : wait(5).then(() => undefined);
+            },
+        };
+        const form = new FormController<{ a: string }>({ name: "p-failures-stale" });
+        const a = form.field("a", { behaviors: [slow] });
+        a.mount();
+        form.mount();
+        a.change("un");
+        a.change("deux");
+        await wait(80);
+        // La seconde réaction a réussi : la première, retombée après, ne compte plus pour le champ…
+        expect(a.snapshot.failures).toEqual([]);
+        expect(a.snapshot.hasFlag("failed")).toBe(false);
+        // …mais son rejet n'est pas perdu : il est routé vers le formulaire.
+        expect(form.engineErrors.map((error) => error.kind)).toEqual(["hook-error"]);
+    });
+
+    it("une règle encore en vol au démontage ne consigne rien en retombant", async () => {
+        class Remote extends IValidator<string> {
+            protected validate(): Promise<void> {
+                return wait(30).then(() => { throw new Error("réseau tombé"); });
+            }
+        }
+        const form = new FormController<{ a: string }>({ name: "p-failures-unmount-run" });
+        const a = form.field("a", { validator: new Remote() });
+        a.mount();
+        form.mount();
+        a.change("x");
+        a.unmount();
+        await wait(60);
+        expect(a.snapshot.failures).toEqual([]);
+        expect(a.snapshot.hasFlag("failed")).toBe(false);
+    });
+
+    it("la failure d'une règle est remplacée par le run suivant, qu'un blur déclenche", async () => {
+        class Flaky extends IValidator<string> {
+            private calls = 0;
+            protected validate(): void {
+                this.calls += 1;
+                if (this.calls === 1) {
+                    throw new Error("première fois");
+                }
+            }
+        }
+        const form = new FormController<{ a: string }>({ name: "p-failures-rule-blur" });
+        const a = form.field("a", { validator: new Flaky() });
+        a.mount();
+        form.mount();
+        a.change("x");
+        await wait(20);
+        expect(a.snapshot.failures.map(({ scope, source }) => ({ scope, source }))).toEqual([{ scope: "validator", source: "Flaky" }]);
+        a.blur();
+        await wait(20);
+        expect(a.snapshot.failures).toEqual([]);
+        expect(a.snapshot.errors).toEqual([]);
+    });
 });

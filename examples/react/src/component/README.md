@@ -11,7 +11,7 @@ connaît ni le moteur ni un formulaire précis.
 - `DebugPortal`, `debugDrawerBody` — le corps du tiroir est un nœud DOM créé
   une fois ; chaque page y envoie son inspecteur par un portail, sans que le
   tiroir ne se remonte ni ne rende la page.
-- `DebugTabs`, `DebugObject`, `DebugGraph`, `DebugLegend` — les sous-onglets de
+- `DebugTabs`, `DebugObject`, `DebugGraph`, `DebugErrors`, `DebugLegend` — les sous-onglets de
   l'inspecteur : la liste des champs, l'objet brut, les dépendances, la légende.
 - `FlagIcons`, `flagIconTable` — un pictogramme par état, avec sa tooltip.
 - `renderCounter`, `RenderTotal` — les compteurs de rendus, hors de l'état React.

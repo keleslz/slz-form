@@ -1,3 +1,4 @@
+import type { FieldFailure } from "../error/FieldFailure";
 import type { AnyUiFlag, UiState } from "../state";
 import { Issues } from "../validator/Issues";
 import type { ValidationIssue } from "../validator/ValidationIssue";
@@ -9,8 +10,16 @@ export interface FieldSnapshotParams<T, M = never> {
     readonly value: T | undefined;
     readonly ui: UiState;
     readonly issues: readonly ValidationIssue[];
+    readonly failures: readonly FieldFailure[];
     readonly options: readonly FieldOption<OptionValue<T>, M>[];
 }
+
+type ComparableOption = {
+    readonly value: unknown;
+    readonly label: string;
+    readonly disabled?: boolean;
+    readonly meta?: unknown;
+};
 
 /**
  * The immutable value the consumer renders from — nothing more (invariant 21).
@@ -30,6 +39,8 @@ export class FieldSnapshot<T = string, M = never> {
     readonly value: T | undefined;
     readonly ui: UiState;
     readonly issues: readonly ValidationIssue[];
+    /** Ce qui a cassé autour du champ — behaviors, règles — sans peser sur le verdict (invariant 40). */
+    readonly failures: readonly FieldFailure[];
     readonly options: readonly FieldOption<OptionValue<T>, M>[];
     /** Les mêmes constats, comme objet : `errors`, `warnings` et `equals` en dérivent. */
     private readonly collected: Issues;
@@ -39,6 +50,7 @@ export class FieldSnapshot<T = string, M = never> {
         this.value = params.value;
         this.ui = params.ui;
         this.issues = params.issues;
+        this.failures = params.failures;
         this.options = params.options;
         this.collected = Issues.from(params.issues);
     }
@@ -77,32 +89,31 @@ export class FieldSnapshot<T = string, M = never> {
             && Object.is(this.value, other.value)
             && this.ui.equals(other.ui)
             && this.collected.equals(other.collected)
-            && sameOptions(this.options, other.options);
+            && FieldSnapshot.sameFailures(this.failures, other.failures)
+            && FieldSnapshot.sameOptions(this.options, other.options);
     }
-}
 
-type ComparableOption = {
-    readonly value: unknown;
-    readonly label: string;
-    readonly disabled?: boolean;
-    readonly meta?: unknown;
-};
-
-/**
- * Compare aussi `disabled` et `meta` : une liste dont seule la donnée métier
- * change est une liste différente, et ne pas la republier laisserait la vue sur
- * l'ancienne.
- */
-function sameOptions(a: readonly ComparableOption[], b: readonly ComparableOption[]): boolean {
-    if (a === b) {
-        return true;
+    /** Une failure est consignée une fois et jamais modifiée : la référence suffit. */
+    private static sameFailures(a: readonly FieldFailure[], b: readonly FieldFailure[]): boolean {
+        return a.length === b.length && a.every((failure, i) => failure === b[i]);
     }
-    return a.length === b.length && a.every((option, i) => {
-        const other = b[i];
-        return other !== undefined
-            && option.value === other.value
-            && option.label === other.label
-            && option.disabled === other.disabled
-            && Object.is(option.meta, other.meta);
-    });
+
+    /**
+     * Compare aussi `disabled` et `meta` : une liste dont seule la donnée métier
+     * change est une liste différente, et ne pas la republier laisserait la vue
+     * sur l'ancienne.
+     */
+    private static sameOptions(a: readonly ComparableOption[], b: readonly ComparableOption[]): boolean {
+        if (a === b) {
+            return true;
+        }
+        return a.length === b.length && a.every((option, i) => {
+            const other = b[i];
+            return other !== undefined
+                && option.value === other.value
+                && option.label === other.label
+                && option.disabled === other.disabled
+                && Object.is(option.meta, other.meta);
+        });
+    }
 }

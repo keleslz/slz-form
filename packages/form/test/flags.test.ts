@@ -674,7 +674,7 @@ describe("un champ monté pendant la soumission", () => {
 });
 
 describe("le périmètre du loading, sur l'agrégat seul", () => {
-    const summary = (name: string, ui: UiState) => ({ name, value: undefined, ui, errors: [] });
+    const summary = (name: string, ui: UiState) => ({ name, value: undefined, ui, errors: [], failures: [] });
 
     it("un champ démonté en vol ne compte pas", () => {
         const snapshot = new FormSnapshot("p", "idle", [

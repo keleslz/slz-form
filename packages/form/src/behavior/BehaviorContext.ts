@@ -75,4 +75,14 @@ export interface BehaviorContext<T = string, M = never> {
      * returned while awaiting.
      */
     push(state: BehaviorState): void;
+
+    /**
+     * Consigne un échec **géré** : le behavior a attrapé ce que son code a levé
+     * — un fetch qui rejette —, a laissé le champ dans un état sain, et le
+     * dit. La failure rejoint `field.failures`, allume `failed`, et ne pèse
+     * pas sur le verdict (invariant 40). `source` nomme qui a échoué — le
+     * helper, par défaut le behavior lui-même. Un hook qui lève sans attraper
+     * est consigné de la même façon par le moteur, en plus de `engineErrors`.
+     */
+    reportFailure(error: unknown, source?: string): void;
 }

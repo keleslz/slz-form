@@ -42,6 +42,7 @@ et `useField()`) et sur un formulaire (son snapshot, et `useForm()`).
 | `focused` | cumulé | le moteur | le champ a le focus |
 | `mounted` | cumulé | le moteur | le champ fait partie du formulaire qu'on remplit |
 | `submitting` | cumulé | le moteur | le formulaire est en cours de soumission ; s'accompagne de `locked` |
+| `failed` | cumulé | le moteur | quelque chose a cassé autour du champ — un chargement, un lookup, une règle — voir [les failures](../guides/engine-errors.md#les-failures--ce-qui-a-cassé-autour-dun-champ) ; jamais dans le verdict |
 | *vos propres mots* | cumulé | les behaviors — `ctx.state.mark("skeleton")` | voir [Vos propres flags](../guides/your-own-flags.md) |
 
 :::caution `locked` et `readonly` sont des flags d'affichage
@@ -72,6 +73,7 @@ Un formulaire emploie les mêmes mots, à une différence près, expliquée plus
 | `idle` · `submitting` · `submitted` | un seul à la fois | où en est la soumission |
 | `loading` | cumulé | un champ monté, ou une ligne, a un travail en cours |
 | `touched` | cumulé | au moins un champ a été touché |
+| `failed` | cumulé | au moins un champ monté consigne une failure |
 
 ```ts
 form.snapshot.hasFlag("valid", "idle")   // nothing blocks, and the form is neither submitting nor already submitted

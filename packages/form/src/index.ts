@@ -50,6 +50,7 @@ export { ExternalValidator } from "./validator/ExternalValidator";
 
 // ── behaviors ─────────────────────────────────────────────────────────────
 export { Behavior, type WatchTargetOf } from "./behavior/Behavior";
+export type { FailureHook, FieldFailure } from "./error/FieldFailure";
 export type {
     BehaviorHook,
     BehaviorResult,
