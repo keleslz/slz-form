@@ -14,23 +14,19 @@ export type { EngineError } from "./error/EngineError";
 // ── état de l'UI ──────────────────────────────────────────────────────────
 export { BehaviorState } from "./state/BehaviorState";
 export { UiState } from "./state/UiState";
-export type {
-    ActivityFlag,
-    AnyUiFlag,
-    AvailabilityFlag,
-    BehaviorFlag,
-    MarkerFlag,
-    UiFlag,
-    ValidityFlag,
-} from "./state/UiFlag";
-export {
-    ACTIVITY_FLAGS,
-    BEHAVIOR_FLAGS,
-    isReservedFlag,
-    MARKER_FLAGS,
-    RESERVED_FLAGS,
-    VALIDITY_FLAGS,
-} from "./state/UiFlag";
+export type { ActivityFlag } from "./state/ActivityFlag";
+export type { AnyUiFlag } from "./state/AnyUiFlag";
+export type { AvailabilityFlag } from "./state/AvailabilityFlag";
+export type { BehaviorFlag } from "./state/BehaviorFlag";
+export type { MarkerFlag } from "./state/MarkerFlag";
+export type { UiFlag } from "./state/UiFlag";
+export type { ValidityFlag } from "./state/ValidityFlag";
+export { ACTIVITY_FLAGS } from "./state/ACTIVITY_FLAGS";
+export { BEHAVIOR_FLAGS } from "./state/BEHAVIOR_FLAGS";
+export { isReservedFlag } from "./state/isReservedFlag";
+export { MARKER_FLAGS } from "./state/MARKER_FLAGS";
+export { RESERVED_FLAGS } from "./state/RESERVED_FLAGS";
+export { VALIDITY_FLAGS } from "./state/VALIDITY_FLAGS";
 
 // ── validation ────────────────────────────────────────────────────────────
 export { IValidator } from "./validator/IValidator";
@@ -101,15 +97,14 @@ export type { ArrayNameOf, FieldArray, PlainNameOf, RowOf } from "./array/FieldA
 export { behaviorsFor, type MissingFields } from "./util/behaviorsFor";
 export type { WatchReader } from "./util/WatchReader";
 export { clearOn } from "./util/clearOn";
-export { createBehavior } from "./util/createBehavior";
-export { dependsOn } from "./util/dependsOn";
 export { hideWhen } from "./util/hideWhen";
 export { loadOptions } from "./util/loadOptions";
 export type { LoadOptionsParams, LoadOptionsTrigger } from "./util/loadOptions";
 export { lockWhile } from "./util/lockWhile";
 export { lookup } from "./util/lookup";
 export type { LookupParams } from "./util/lookup";
-export { lockedWhilePending, openWhilePending } from "./util/pending";
-export type { PendingState } from "./util/pending";
+export { lockedWhilePending } from "./util/lockedWhilePending";
+export { openWhilePending } from "./util/openWhilePending";
+export type { PendingState } from "./util/PendingState";
 export { prefill } from "./util/prefill";
 export { readOnly } from "./util/readOnly";

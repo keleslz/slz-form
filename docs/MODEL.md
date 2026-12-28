@@ -305,8 +305,6 @@ fetcher en premier argument :
 | `hideWhen(watch, predicate)` | émet `invisible` |
 | `clearOn(watch)` | vide le champ — valeur et `touched` — quand un champ observé passe d'une valeur à une autre ; de ou vers vide, rien |
 | `readOnly()` | émet `readonly` au montage : champ dérivé, lisible, jamais saisi |
-| `dependsOn(watch, effect)` | échappatoire générique pour toute réaction inter-champs |
-| `createBehavior(def)` | typage d'un littéral de behavior |
 
 Et les **variantes liées à la map**, rendues par `behaviorsFor<TFields>()` —
 aucune instance n'est nécessaire, `behaviorsFor(form)` reste possible pour

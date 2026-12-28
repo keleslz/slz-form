@@ -1,11 +1,11 @@
 import {
-    watchedName,
-    watchedTriggers,
     type BehaviorContext,
     type BehaviorHook,
     type BehaviorResult,
     type FieldChanges,
     type IBehavior,
+    type WatchTarget,
+    type WatchTrigger,
 } from "../behavior";
 import { EngineGuardError, type EngineError } from "../error/EngineError";
 import { Lifecycle } from "../lifecycle";
@@ -125,6 +125,8 @@ export class FieldController<T = string, M = never> {
      * et ne pèse pas sur la durée de vie des instances.
      */
     private static readonly OWNERS = new WeakMap<object, string>();
+    /** Les déclencheurs d'une dépendance déclarée en simple chaîne : sa valeur. */
+    private static readonly DEFAULT_TRIGGERS: readonly WatchTrigger[] = ["value"];
 
     readonly name: string;
 
@@ -246,16 +248,16 @@ export class FieldController<T = string, M = never> {
     dependencies(): readonly string[] {
         for (const behavior of this.behaviors) {
             for (const target of behavior.watch ?? []) {
-                if (watchedTriggers(target).length === 0) {
+                if (FieldController.watchedTriggers(target).length === 0) {
                     throw new Error(
-                        `[slz] Behavior on "${this.name}" watches "${watchedName(target)}" `
+                        `[slz] Behavior on "${this.name}" watches "${FieldController.watchedName(target)}" `
                         + "with an empty `on`: it would never fire. Remove `on` for the default.",
                     );
                 }
             }
         }
         return [...new Set([
-            ...this.behaviors.flatMap((behavior) => (behavior.watch ?? []).map(watchedName)),
+            ...this.behaviors.flatMap((behavior) => (behavior.watch ?? []).map(FieldController.watchedName)),
             ...(this.validator.watch ?? []),
         ])];
     }
@@ -579,14 +581,14 @@ export class FieldController<T = string, M = never> {
             // plusieurs fois, avec des axes différents. Ne lire que la première
             // déclaration rendrait les suivantes muettes.
             const targets = (behavior.watch ?? [])
-                .filter((watched) => watchedName(watched) === dependency.name);
+                .filter((watched) => FieldController.watchedName(watched) === dependency.name);
             if (targets.length === 0) {
                 continue;
             }
             // Un behavior n'est réveillé que par les axes qu'il a demandés.
             // `["value"]` par défaut, ce qui laisse l'arbitrage 18 intact.
             const woken = targets.some((target) =>
-                watchedTriggers(target).some((trigger) => changes[trigger]));
+                FieldController.watchedTriggers(target).some((trigger) => changes[trigger]));
             if (!woken) {
                 continue;
             }
@@ -1092,7 +1094,7 @@ export class FieldController<T = string, M = never> {
         pass: Pass | null,
         hook: FailureHook,
     ): BehaviorContext<T, M> {
-        const watch = (behavior.watch ?? []).map(watchedName);
+        const watch = (behavior.watch ?? []).map(FieldController.watchedName);
         // La génération de la passe qui reçoit ce contexte : ce qu'écrit une
         // passe supplantée n'a plus à être publié. Sans cette capture, la garde
         // ne couvrait que la **sortie** de la passe — `ctx.push` pouvait donc
@@ -1279,6 +1281,16 @@ export class FieldController<T = string, M = never> {
             case "pristine":
                 return "pristine";
         }
+    }
+
+    /** Le nom observé, quelle que soit la forme déclarée dans `watch`. */
+    private static watchedName(target: WatchTarget): string {
+        return typeof target === "string" ? target : target.field;
+    }
+
+    /** Les déclencheurs demandés — `["value"]` quand rien n'est précisé. */
+    private static watchedTriggers(target: WatchTarget): readonly WatchTrigger[] {
+        return typeof target === "string" ? FieldController.DEFAULT_TRIGGERS : target.on;
     }
 
     /**
