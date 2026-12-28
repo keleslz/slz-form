@@ -103,9 +103,9 @@ typed value with `form.get(name)`
 ([Submit a form](../guides/submit.md#what-you-send-formvalues)). A value read
 with `ctx.watched()` is `unknown`: narrow it
 ([Repeatable fields](../guides/repeatable-fields.md#a-rule-about-the-whole-list)).
-And a form taken from the `FormRegister` is currently untyped — a known gap;
-until it is fixed, import the form's own module instead
-([Hooks](../react/hooks.md#formprovider-and-useformregister)).
+And a form taken from the `FormRegister` is untyped — a known gap of the
+register itself; to work with a form's fields by name, go through
+`hooksForRegister` ([Hooks](../react/hooks.md#hooksforregister)).
 
 ## The ready-made behaviors
 

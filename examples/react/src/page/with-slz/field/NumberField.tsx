@@ -3,7 +3,7 @@ import type { FormName } from "@/form/Forms";
 import { errorOf } from "./errorOf";
 import type { FieldProps, FieldsOfType } from "./FieldProps";
 import { REQUIRED_MESSAGE } from "./messages";
-import { useFieldOf } from "./useFieldOf";
+import { useFieldOf } from "@/form/register";
 
 /** Un champ numérique ; vide, la valeur est `undefined`. */
 export function NumberField<F extends FormName, K extends FieldsOfType<F, number>>(props: FieldProps<F, K, number> & { min?: number; step?: number }) {

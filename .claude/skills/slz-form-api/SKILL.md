@@ -89,6 +89,11 @@ fonction générique ne voit plus.
 
 - `packages/react-form/src/useField.ts` et `useFieldArray.ts` — `hooksFor` a
   contraint le nom, la fonction sous-jacente ne voit plus la map.
+- `packages/react-form/src/hooksForRegister.ts` — `formOf(name)` : le registre
+  rend un `FormController<any>`, il connaît les noms et pas les maps ;
+  `TForms[F]` est la map que l'application a déclarée pour ce nom. Le `any`
+  passerait sans cast : le `as` est volontairement explicite, pour que le pont
+  se voie. Seul `as` qui retype un formulaire entier.
 - `packages/form/src/util/behaviorsFor.ts` — même pont, côté behaviors : la
   fonction générique a déjà vérifié le nom et le type, le behavior produit ne
   les voit plus.

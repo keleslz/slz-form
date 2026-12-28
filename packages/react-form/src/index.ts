@@ -6,3 +6,4 @@ export * from "./hooksFor";
 export { useFieldOn } from "./useField";
 export type { UseFieldParams, UseFieldResult } from "./useField";
 export * from "./useFieldArray";
+export * from "./hooksForRegister";

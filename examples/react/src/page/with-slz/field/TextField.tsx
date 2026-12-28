@@ -4,7 +4,7 @@ import type { FormName } from "@/form/Forms";
 import { errorOf } from "./errorOf";
 import type { FieldProps, FieldsOfType } from "./FieldProps";
 import { REQUIRED_MESSAGE } from "./messages";
-import { useFieldOf } from "./useFieldOf";
+import { useFieldOf } from "@/form/register";
 
 export type TextKind = "text" | "email" | "tel" | "password";
 

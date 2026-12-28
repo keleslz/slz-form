@@ -1,7 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import type { FieldNameOf } from "slz-form";
 import type { FormName, Forms } from "@/form/Forms";
-import { formOf } from "./formOf";
+import { formOf } from "@/form/register";
 
 /**
  * Lit la visibilité d'un champ **sans le déclarer**. `useFieldOf` déclare le

@@ -1,5 +1,7 @@
 import { FormRegister } from "slz-form";
+import { hooksForRegister } from "slz-react-form";
 import { vehicleOrderForm } from "./FormController";
+import type { Forms } from "./Forms";
 
 /**
  * Le registre des formulaires de l'application, au niveau module : les
@@ -8,3 +10,11 @@ import { vehicleOrderForm } from "./FormController";
  * sont ceux de `Forms`.
  */
 export const register = new FormRegister({ values: [vehicleOrderForm] });
+
+/**
+ * Le formulaire d'un nom, typé par sa map (`formOf`), et `useField` d'un
+ * formulaire désigné par son nom (`useFieldOf`) : `form` est contraint aux noms
+ * de `Forms`, `name` aux champs de ce formulaire. Liés une fois au registre,
+ * comme `hooksFor(form)` lie ses hooks à un formulaire.
+ */
+export const { formOf, useFieldOf } = hooksForRegister<Forms>(register);

@@ -15,6 +15,7 @@ description: useField, useForm and useFieldArray — what they take, what they r
 | `useFieldArray(name)` | the rows of a list: `rows`, `append`, `remove`, `move`, `clear` |
 | `useFieldOn(form, params)` | `useField` for a form you pass in — used for the fields of a [row](./lists.md) |
 | `useFieldArrayOn(form, name)` | `useFieldArray` for a form you pass in — a list nested in a row |
+| `hooksForRegister<Forms>(register)` | returns `formOf` and `useFieldOf`, bound to a `FormRegister` and typed by the app's forms map |
 | `FormProvider` / `useFormRegister` | put a `FormRegister` (every form of the app) in context, and read it back |
 
 ## `useField`
@@ -140,9 +141,47 @@ const formRegister = new FormRegister({ values: [signupForm, invoiceForm] });
 `require(name)`, `snapshots()`, `listen(callback)`.
 
 :::caution Known gap: the register is not typed by field map
-`register.get(name)` and `register.require(name)` currently return a form
-whose field map is lost, so `.field("email")` on it does not compile. This is a
-typing bug, not a design choice. Until it is fixed, use
-the register to list forms and read their snapshots, and import the form's own
-module to work with its fields.
+`register.get(name)` and `register.require(name)` return a form whose field
+map is lost, so `.field("email")` on it does not compile. Use the register to
+list forms and read their snapshots; to work with a form's fields by name, go
+through `hooksForRegister` below.
 :::
+
+## `hooksForRegister`
+
+For field components that receive the **form name** in props — `<TextField
+form="address" name="postcode" />` — and never import a form instance. Declare
+the forms map once, next to the register, and bind the helpers to it:
+
+```ts
+// src/form/register.ts
+import { FormRegister } from "slz-form";
+import { hooksForRegister } from "slz-react-form";
+
+export type Forms = { address: AddressFields; order: OrderFields };
+
+export const register = new FormRegister({ values: [addressForm, orderForm] });
+export const { formOf, useFieldOf } = hooksForRegister<Forms>(register);
+```
+
+| Member | What it is |
+|---|---|
+| `formOf(name)` | the registered form of that name, typed by its map: `formOf("address").field("postcode")` compiles, `formOf("adress")` does not |
+| `useFieldOf(form, params)` | `useField` on the form of that name — `form` is checked against `Forms`, `name` against that form's field map, value and meta follow |
+
+```tsx
+import type { FieldNameOf } from "slz-form";
+import { useFieldOf, type Forms } from "./form/register";
+
+export function TextField<F extends keyof Forms>(props: { form: F; name: FieldNameOf<Forms[F]>; label: string }) {
+    const field = useFieldOf(props.form, { name: props.name });
+    // …read flags, render the input
+}
+```
+
+`Forms` is a `type`, not an `interface`: only a type alias carries the implicit
+index signature the constraint needs, as for a field map. Its keys must be the
+names of registered forms: a name in the map
+but missing from the register fails at the call, as `register.require` always
+did. `useFieldOf` accepts explicit type parameters, so a text component can pin
+the value type to `string` after checking it at the props level.

@@ -159,7 +159,9 @@ Instanciable au niveau module, ne prend que des instances de `FormController` :
 `new FormRegister({ values: [carForm, ...] })`. Il connaît l'état de tous les
 formulaires (`snapshots()`), refuse les doublons de nom, et expose `require(name)`
 qui échoue bruyamment sur une faute de frappe. C'est le fichier qui répond à
-« quels formulaires a mon app ? ».
+« quels formulaires a mon app ? ». Il range des `FormController<any>` : côté
+React, `hooksForRegister<Forms>(register)` rend `formOf(name)` et
+`useFieldOf(form, params)`, typés par la map des formulaires de l'application.
 
 ### FormController
 `new FormController<CarFields>({ name })` — la map déclare ce que vaut chaque

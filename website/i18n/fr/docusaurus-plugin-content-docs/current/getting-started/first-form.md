@@ -105,9 +105,9 @@ gérez sans cast, un que vous évitez pour l'instant. `form.values()` est un
 ([Soumettre un formulaire](../guides/submit.md#what-you-send-formvalues)). Une
 valeur lue avec `ctx.watched()` est `unknown` : affinez-la
 ([Champs répétables](../guides/repeatable-fields.md#a-rule-about-the-whole-list)).
-Et un formulaire pris dans le `FormRegister` n'est aujourd'hui pas typé — un
-écart connu ; en attendant le correctif, importez plutôt le module propre au
-formulaire ([Les hooks](../react/hooks.md#formprovider-and-useformregister)).
+Et un formulaire pris dans le `FormRegister` n'est pas typé — un écart connu
+du registre lui-même ; pour travailler avec les champs d'un formulaire par son
+nom, passez par `hooksForRegister` ([Les hooks](../react/hooks.md#hooksforregister)).
 
 ## Les behaviors prêts à l'emploi {#the-ready-made-behaviors}
 
