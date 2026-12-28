@@ -7,7 +7,7 @@ description: Declare the form in a module, derive typed hooks from it, and write
 
 # Wiring up React
 
-`slz-react-form` is a thin bridge: a provider and a few hooks. It holds no
+`slz-react-form` is a thin bridge: a few hooks, no provider, no context. It holds no
 business logic — that all lives in the core.
 
 ```bash

@@ -1,8 +1,8 @@
 # slz-react-form
 
-Adapter React de [`slz-form`](https://www.npmjs.com/package/slz-form) : un
-provider et quelques hooks. Aucune logique métier — elle vit entièrement dans le
-core.
+Adapter React de [`slz-form`](https://www.npmjs.com/package/slz-form) :
+quelques hooks, ni provider ni contexte. Aucune logique métier — elle vit
+entièrement dans le core.
 
 📖 **[Documentation complète](https://keleslz.github.io/slz-form/fr/docs/react/installation)**
 

@@ -7,7 +7,7 @@ description: Déclarer le formulaire dans un module, en dériver des hooks typé
 
 # Brancher React
 
-`slz-react-form` est un pont mince : un provider et quelques hooks. Il ne porte
+`slz-react-form` est un pont mince : quelques hooks, ni provider ni contexte. Il ne porte
 aucune logique métier — elle vit tout entière dans le cœur.
 
 ```bash

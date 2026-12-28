@@ -347,15 +347,13 @@ une fois — exactement le découpage slice / root reducer / store :
 export const CAR_CONFIGURATION_FORM = "car-configuration";
 export const carConfigurationForm = new FormController({ name: CAR_CONFIGURATION_FORM });
 
-// examples/react/src/form/index.ts                    (≈ le root reducer)
-export const formRegister = new FormRegister({ values: [carConfigurationForm] });
-
-// src/main.tsx                               (≈ <Provider store={store}>)
-<FormProvider register={formRegister}><App /></FormProvider>
+// examples/react/src/form/register.ts                 (≈ le root reducer, sans <Provider>)
+export const register = new FormRegister({ values: [carConfigurationForm] });
+export const { formOf, useFieldOf } = hooksForRegister<Forms>(register);
 ```
 
 Dans la vue, **aucun composant n'importe une instance de form** : il en nomme
-un, et le register le résout.
+un, et le register — un objet de module, ni provider ni contexte — le résout.
 
 ```tsx
 <TextField form={CAR_CONFIGURATION_FORM} name="email" label="Email"
@@ -375,7 +373,7 @@ Ajouter un champ = ajouter cette ligne. Le module `form` n'est pas touché.
 | 3 | État du Behavior | le Behavior le **retourne**, le Controller le stocke | invariant 2 ; une instance partagée ne fuite pas entre champs |
 | 4 | États intermédiaires async | `ctx.push(state)` | un `await` ne retourne rien |
 | 5 | Câblage Form ↔ Field | `form.field(name)` — get-or-create | ajouter un champ reste une ligne dans la vue |
-| 6 | Résolution du form | par **nom**, via le register en contexte | aucun composant n'importe un FormController |
+| 6 | Résolution du form | par **nom**, via le register, objet de module (`hooksForRegister`) | aucun composant n'importe un FormController ; un provider React a existé puis a été retiré (#124), faute d'usage |
 | 7 | Réactivité inter-champs | `watch: WatchTarget[]` + `DependencyGraph` | invariants 7 et 23 ; `ctx.watched()` **throw** sur un nom non déclaré |
 | 8 | Cycles de dépendance | rejetés au wiring | une boucle est une erreur de conception, autant la voir tôt |
 | 9 | `hasFlag(...)` | **ET** ; `hasAny(...)` pour le OU | sans le ET, une condition composée retombe sur des booléens — c'est ce qui s'était produit |
@@ -435,7 +433,7 @@ Ajouter un champ = ajouter cette ligne. Le module `form` n'est pas touché.
 | 12 | UI states composables | c'est exactement le découpage en axes |
 | 13 | Validators déterminent la validité | les Behaviors ne peuvent pas émettre l'axe validité |
 | 14 | Behaviors orchestrent les réactions | hooks de cycle de vie + `onDependencyChanged`, déclenché sur les axes **déclarés** — la valeur par défaut (arbitrage 22) |
-| 15 | Adapters sans logique métier | `react/` = provider + hooks (`useField`, `useFieldArray`, `useForm`), zéro règle |
+| 15 | Adapters sans logique métier | `react/` = des hooks (`useField`, `useFieldArray`, `useForm`) et leurs fabriques `hooksFor` / `hooksForRegister`, zéro règle |
 | 16 | Pas d'abstraction inutile | pas de couche « Field » séparée du Controller ; utils = fonctions nues |
 | 17 | Configuration concise | un objet par behavior ; les dépendances déclarées **sont** ce que reçoit le callback |
 | 18 | Behavior atomique ou composite | plusieurs behaviors par champ, chacun sa tranche |

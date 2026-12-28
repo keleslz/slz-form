@@ -16,7 +16,6 @@ description: useField, useForm and useFieldArray — what they take, what they r
 | `useFieldOn(form, params)` | `useField` for a form you pass in — used for the fields of a [row](./lists.md) |
 | `useFieldArrayOn(form, name)` | `useFieldArray` for a form you pass in — a list nested in a row |
 | `hooksForRegister<Forms>(register)` | returns `formOf` and `useFieldOf`, bound to a `FormRegister` and typed by the app's forms map |
-| `FormProvider` / `useFormRegister` | put a `FormRegister` (every form of the app) in context, and read it back |
 
 ## `useField`
 
@@ -122,23 +121,21 @@ explicit choice, for the components that need it: a submit button, a summary.
 This is measured, not just claimed: the demo counts renders per field and
 shows the difference with the same view written with `useState`.
 
-## `FormProvider` and `useFormRegister`
+## The register is a module-level object
 
-For the common case you do not need them: `hooksFor(form)` already binds the
-hooks to the form. They exist for app-wide tools — a debug panel listing every
-form, for instance:
+There is no provider and no context in `slz-react-form`. The application's
+`FormRegister` is declared once, in a module, and app-wide tools import it from
+there — a debug panel listing every form, for instance:
 
-```tsx
+```ts
+// src/form/register.ts
 import { FormRegister } from "slz-form";
-import { FormProvider } from "slz-react-form";
 
-const formRegister = new FormRegister({ values: [signupForm, invoiceForm] });
-
-<FormProvider register={formRegister}><App /></FormProvider>
+export const register = new FormRegister({ values: [signupForm, invoiceForm] });
 ```
 
-`useFormRegister()` returns that register: `names()`, `get(name)`,
-`require(name)`, `snapshots()`, `listen(callback)`.
+The register gives `names()`, `get(name)`, `require(name)`, `snapshots()` and
+`listen(callback)`.
 
 :::caution Known gap: the register is not typed by field map
 `register.get(name)` and `register.require(name)` return a form whose field

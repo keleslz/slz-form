@@ -16,7 +16,6 @@ description: useField, useForm et useFieldArray — ce qu'ils prennent, ce qu'il
 | `useFieldOn(form, params)` | `useField` pour un formulaire que vous passez — sert aux champs d'une [ligne](./lists.md) |
 | `useFieldArrayOn(form, name)` | `useFieldArray` pour un formulaire que vous passez — une liste imbriquée dans une ligne |
 | `hooksForRegister<Forms>(register)` | rend `formOf` et `useFieldOf`, liés à un `FormRegister` et typés par la map des formulaires de l'application |
-| `FormProvider` / `useFormRegister` | placer un `FormRegister` (tous les formulaires de l'application) dans le contexte, et le relire |
 
 ## `useField`
 
@@ -126,23 +125,22 @@ récapitulatif.
 C'est mesuré, pas seulement affirmé : la démo compte les rendus par champ et
 montre l'écart avec la même vue écrite avec `useState`.
 
-## `FormProvider` et `useFormRegister` {#formprovider-and-useformregister}
+## Le registre est un objet de module {#the-register-is-a-module-level-object}
 
-Dans le cas courant, vous n'en avez pas besoin : `hooksFor(form)` lie déjà les
-hooks au formulaire. Ils servent aux outils transverses — un panneau de
-diagnostic qui liste tous les formulaires, par exemple :
+Il n'y a ni provider ni contexte dans `slz-react-form`. Le `FormRegister` de
+l'application est déclaré une fois, dans un module, et les outils transverses
+l'importent de là — un panneau de diagnostic qui liste tous les formulaires, par
+exemple :
 
-```tsx
+```ts
+// src/form/register.ts
 import { FormRegister } from "slz-form";
-import { FormProvider } from "slz-react-form";
 
-const formRegister = new FormRegister({ values: [signupForm, invoiceForm] });
-
-<FormProvider register={formRegister}><App /></FormProvider>
+export const register = new FormRegister({ values: [signupForm, invoiceForm] });
 ```
 
-`useFormRegister()` rend ce registre : `names()`, `get(name)`, `require(name)`,
-`snapshots()`, `listen(callback)`.
+Le registre rend `names()`, `get(name)`, `require(name)`, `snapshots()` et
+`listen(callback)`.
 
 :::caution Écart connu : le registre n'est pas typé par la map de champs
 `register.get(name)` et `register.require(name)` rendent un formulaire dont la
