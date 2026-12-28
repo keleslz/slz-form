@@ -47,9 +47,8 @@ export interface UseFormResult {
  * et le formulaire n'a plus à être nommé à chaque appel — plus de `form={FORM}`
  * répété sur chaque champ de la vue.
  *
- * Aucun provider n'est nécessaire pour ce chemin : le formulaire est capturé
- * ici. `FormProvider` et `useFormRegister` restent disponibles pour l'accès
- * transverse à tous les formulaires de l'application.
+ * Aucun provider ni contexte : le formulaire est capturé ici. Pour adresser un
+ * formulaire par son nom depuis un composant générique, passer par `hooksForRegister`.
  */
 export function hooksFor<TFields extends FieldsShape>(form: FormController<TFields>) {
     type Name = Extract<keyof TFields, string>;

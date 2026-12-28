@@ -412,7 +412,7 @@ cleared by `reset()`.
 
 ## React
 
-`slz-react-form` is a thin bridge — a provider and hooks, zero business rules.
+`slz-react-form` is a thin bridge — hooks only, no provider, zero business rules.
 `hooksFor(form)` returns hooks already bound to your field map:
 
 ```tsx
@@ -512,7 +512,7 @@ excellent at what they do.
 | Package | What it is |
 |---|---|
 | [`slz-form`](./packages/form) | The framework-agnostic engine. Zero runtime deps. |
-| [`slz-react-form`](./packages/react-form) | The React adapter — provider + hooks. |
+| [`slz-react-form`](./packages/react-form) | The React adapter — hooks, no provider. |
 
 Angular and Vue adapters are planned against the same contract.
 
