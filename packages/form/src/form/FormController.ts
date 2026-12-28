@@ -26,18 +26,6 @@ type AnyField = FieldController<any, any>;
  */
 export type FieldNameOf<TFields extends FieldsShape> = PlainNameOf<TFields>;
 
-/** Passes de convergence avant d'abandonner : couvre les lookups en chaîne. */
-const MAX_SETTLE_ROUNDS = 5;
-/** Filet de sécurité : le graphe interdit les cycles, ceci attrape les oscillations. */
-const MAX_PROPAGATION_DEPTH = 50;
-
-/**
- * Taille maximale du tampon d'erreurs du moteur. On garde les **plus récentes** :
- * un formulaire qui vit longtemps et casse en boucle ne doit pas retenir un
- * historique sans fin, et ce qui vient de se produire prime.
- */
-const ENGINE_ERROR_CAP = 50;
-
 export interface FormParams {
     name: string;
     /**
@@ -270,10 +258,10 @@ export class FormController<TFields extends FieldsShape = FieldsShape> implement
                 // La borne porte sur la **profondeur de chaîne**, jamais sur le
                 // volume : cent champs observant un même pays, c'est cent
                 // dispatches pour une seule étape, et c'est parfaitement normal.
-                if (next.depth > MAX_PROPAGATION_DEPTH) {
+                if (next.depth > FormController.MAX_PROPAGATION_DEPTH) {
                     throw new Error(
                         `[slz] Propagation ne converge pas dans "${this.name}" `
-                        + `après ${MAX_PROPAGATION_DEPTH} maillons : un behavior écrit-il en boucle ?`,
+                        + `après ${FormController.MAX_PROPAGATION_DEPTH} maillons : un behavior écrit-il en boucle ?`,
                     );
                 }
                 this.depth = next.depth;
@@ -297,8 +285,8 @@ export class FormController<TFields extends FieldsShape = FieldsShape> implement
      */
     reportEngineError(error: EngineError): void {
         this.engineErrors_.push(error);
-        if (this.engineErrors_.length > ENGINE_ERROR_CAP) {
-            this.engineErrors_.splice(0, this.engineErrors_.length - ENGINE_ERROR_CAP);
+        if (this.engineErrors_.length > FormController.ENGINE_ERROR_CAP) {
+            this.engineErrors_.splice(0, this.engineErrors_.length - FormController.ENGINE_ERROR_CAP);
         }
     }
 
@@ -469,7 +457,7 @@ export class FormController<TFields extends FieldsShape = FieldsShape> implement
         // Borné : un validator dont la promesse ne retombe jamais — un `fetch`
         // sans timeout — bloquerait ici, hors de toute deadline, et laisserait
         // le formulaire verrouillé à vie.
-        const touched = await withDeadline(
+        const touched = await FormController.withDeadline(
             Promise.all(mounted.map((field) => field.submit())),
             this.settleTimeout,
         );
@@ -548,7 +536,7 @@ export class FormController<TFields extends FieldsShape = FieldsShape> implement
 
     /**
      * Les erreurs du moteur captées jusqu'ici, des plus anciennes aux plus
-     * récentes (bornées à {@link ENGINE_ERROR_CAP}). Vidées par `reset()`, pas
+     * récentes (bornées à `ENGINE_ERROR_CAP`, 50). Vidées par `reset()`, pas
      * par la soumission.
      *
      * **Hors du snapshot** (invariant 10) : ce n'est pas de l'état de rendu mais
@@ -582,7 +570,7 @@ export class FormController<TFields extends FieldsShape = FieldsShape> implement
         const deadline = Date.now() + this.settleTimeout;
         const before = new Map<AnyField, unknown>(fields.map((field) => [field, field.snapshot.value]));
 
-        for (let round = 0; round < MAX_SETTLE_ROUNDS; round += 1) {
+        for (let round = 0; round < FormController.MAX_SETTLE_ROUNDS; round += 1) {
             const wasBusy = fields.some((field) => field.isBusy);
             if (!(await this.waitIdle(fields, deadline))) {
                 return false;
@@ -611,7 +599,7 @@ export class FormController<TFields extends FieldsShape = FieldsShape> implement
             // une règle qui peut ne jamais répondre. Hors délai, `submit()` ne
             // rendait plus jamais la main (#19). Pas le reste de l'attente : il
             // peut valoir 0, et refuserait un rejugement que rien ne bornait.
-            const rejudged = await withDeadline(
+            const rejudged = await FormController.withDeadline(
                 Promise.all(changed.map((field) => field.validateNow())),
                 this.settleTimeout,
             );
@@ -694,21 +682,34 @@ export class FormController<TFields extends FieldsShape = FieldsShape> implement
         }));
         return new FormSnapshot(this.name, this.status, summaries, arrays);
     }
-}
 
-/**
- * Résout `false` si la promesse n'a pas retombé dans le temps imparti.
- *
- * La promesse continue sa vie — on ne peut pas l'annuler — mais la soumission,
- * elle, cesse d'attendre : un appel réseau sans timeout ne doit pas condamner
- * le formulaire.
- */
-function withDeadline(work: Promise<unknown>, timeout: number): Promise<boolean> {
-    return new Promise<boolean>((resolve) => {
-        const timer = setTimeout(() => resolve(false), timeout);
-        void work.then(
-            () => { clearTimeout(timer); resolve(true); },
-            () => { clearTimeout(timer); resolve(false); },
-        );
-    });
+    /**
+     * Résout `false` si la promesse n'a pas retombé dans le temps imparti.
+     *
+     * La promesse continue sa vie — on ne peut pas l'annuler — mais la soumission,
+     * elle, cesse d'attendre : un appel réseau sans timeout ne doit pas condamner
+     * le formulaire.
+     */
+    private static withDeadline(work: Promise<unknown>, timeout: number): Promise<boolean> {
+        return new Promise<boolean>((resolve) => {
+            const timer = setTimeout(() => resolve(false), timeout);
+            void work.then(
+                () => { clearTimeout(timer); resolve(true); },
+                () => { clearTimeout(timer); resolve(false); },
+            );
+        });
+    }
+
+    /** Passes de convergence avant d'abandonner : couvre les lookups en chaîne. */
+    private static readonly MAX_SETTLE_ROUNDS = 5;
+
+    /** Filet de sécurité : le graphe interdit les cycles, ceci attrape les oscillations. */
+    private static readonly MAX_PROPAGATION_DEPTH = 50;
+
+    /**
+     * Taille maximale du tampon d'erreurs du moteur. On garde les **plus récentes** :
+     * un formulaire qui vit longtemps et casse en boucle ne doit pas retenir un
+     * historique sans fin, et ce qui vient de se produire prime.
+     */
+    private static readonly ENGINE_ERROR_CAP = 50;
 }

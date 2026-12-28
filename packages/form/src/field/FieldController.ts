@@ -195,7 +195,7 @@ export class FieldController<T = string, M = never> {
         this.behaviors = params.behaviors ?? [];
         // Always a validator: validity then has exactly one source, with no
         // "is there one?" branch anywhere (invariants 13, 16).
-        this.validator = toValidator(params.validator);
+        this.validator = FieldController.toValidator(params.validator);
         this.required = params.required ?? false;
         this.requiredMessage = params.requiredMessage;
         this.requiredTrue = params.requiredTrue;
@@ -338,7 +338,7 @@ export class FieldController<T = string, M = never> {
             // rattrapée — c'est-à-dire la fin du process sous Node.
             const result = this.invoke(() => behavior.onUnmount?.(ctx), { behavior, hook: "onUnmount" });
             this.invoke(() => {
-                if (isPromise(result)) {
+                if (FieldController.isPromise(result)) {
                     // `Promise.resolve` et non `result.catch` : `isPromise` ne
                     // vérifie que `then`. Un thenable sans `catch` faisait lever
                     // `unmount()` lui-même, donc sautait la neutralisation des
@@ -664,7 +664,7 @@ export class FieldController<T = string, M = never> {
         return {
             name: this.name,
             get form(): FormView {
-                return field.host?.formView() ?? detachedForm(field.name);
+                return field.host?.formView() ?? FieldController.detachedForm(field.name);
             },
             get signal(): AbortSignal {
                 return field.abort.signal;
@@ -740,7 +740,7 @@ export class FieldController<T = string, M = never> {
         }
         this.host?.reportEngineError({
             scope: "behavior",
-            kind: engineErrorKind(error),
+            kind: FieldController.engineErrorKind(error),
             field: this.name,
             error,
             at: Date.now(),
@@ -760,7 +760,7 @@ export class FieldController<T = string, M = never> {
         }
         this.host?.reportEngineError({
             scope: "validator",
-            kind: engineErrorKind(error),
+            kind: FieldController.engineErrorKind(error),
             field: this.name,
             rule,
             error,
@@ -816,7 +816,7 @@ export class FieldController<T = string, M = never> {
         const result = this.invoke(() => call(ctx), { behavior, hook });
         this.apply(behavior, result, signal, pass, hook);
 
-        if (isPromise(result)) {
+        if (FieldController.isPromise(result)) {
             return;
         }
         // Rien ne retombera pour elle : elle ne garde l'attente que si elle l'a
@@ -904,7 +904,7 @@ export class FieldController<T = string, M = never> {
             this.setSlice(behavior, result, pass);
             return;
         }
-        if (!isPromise(result)) {
+        if (!FieldController.isPromise(result)) {
             // Returning nothing means "no opinion": the previous slice is kept.
             return;
         }
@@ -1117,7 +1117,7 @@ export class FieldController<T = string, M = never> {
                 return field.current.ui;
             },
             get form(): FormView {
-                return field.host?.formView() ?? detachedForm(field.name);
+                return field.host?.formView() ?? FieldController.detachedForm(field.name);
             },
             signal,
             getValue: () => this.value,
@@ -1193,7 +1193,7 @@ export class FieldController<T = string, M = never> {
             // un observateur attendre indéfiniment qu'un champ prérempli
             // devienne valide.
             validity: this.current.ui.validity !== next.ui.validity
-                || blocking(this.current) !== blocking(next),
+                || FieldController.blocking(this.current) !== FieldController.blocking(next),
             activity: this.current.ui.activity !== next.ui.activity,
         };
         this.current = next;
@@ -1302,60 +1302,60 @@ export class FieldController<T = string, M = never> {
         const ctor: unknown = behavior.constructor;
         return typeof ctor === "function" && ctor !== Object && ctor.name !== "" ? ctor.name : "behavior";
     }
-}
 
-/**
- * Le **verdict** : ce champ bloque-t-il, indépendamment de l'affichage ?
- *
- * `errors` ne retient que les constats de gravité `error`, donc en avoir un
- * suffit. Le flag `error`, lui, reste éteint tant que le champ n'a pas été
- * touché — un prefill ne doit pas allumer de message (arbitrage 24).
- */
-function blocking(snapshot: { readonly errors: readonly string[] }): boolean {
-    return snapshot.errors.length > 0;
-}
-
-/**
- * Ne lève jamais : lire `.then` peut déclencher un accesseur piégé, et le test
- * est fait hors de `invoke` — un `mount()` ou un `change()` en serait sorti,
- * laissant les champs suivants non montés.
- */
-function isPromise(value: unknown): value is Promise<BehaviorState | void> {
-    try {
-        return typeof (value as Promise<unknown> | undefined)?.then === "function";
-    } catch {
-        return false;
+    /**
+     * Le **verdict** : ce champ bloque-t-il, indépendamment de l'affichage ?
+     *
+     * `errors` ne retient que les constats de gravité `error`, donc en avoir un
+     * suffit. Le flag `error`, lui, reste éteint tant que le champ n'a pas été
+     * touché — un prefill ne doit pas allumer de message (arbitrage 24).
+     */
+    private static blocking(snapshot: { readonly errors: readonly string[] }): boolean {
+        return snapshot.errors.length > 0;
     }
-}
 
-/** A field used outside any form still gets a valid, empty read surface. */
-function detachedForm(name: string): FormView {
-    return {
-        name: `<detached:${name}>`,
-        status: "idle",
-        field: () => null,
-        values: () => ({}),
-    };
-}
-
-/** Un tableau devient un composite ; l'absence de validator, le validator par défaut. */
-function toValidator<T>(validator?: IValidator<T> | readonly IValidator<T>[]): IValidator<T> {
-    if (validator === undefined) {
-        return new DefaultValidator<T>();
+    /**
+     * Ne lève jamais : lire `.then` peut déclencher un accesseur piégé, et le test
+     * est fait hors de `invoke` — un `mount()` ou un `change()` en serait sorti,
+     * laissant les champs suivants non montés.
+     */
+    private static isPromise(value: unknown): value is Promise<BehaviorState | void> {
+        try {
+            return typeof (value as Promise<unknown> | undefined)?.then === "function";
+        } catch {
+            return false;
+        }
     }
-    if (Array.isArray(validator)) {
-        const members = validator as readonly IValidator<T>[];
-        return members.length === 1 && members[0] !== undefined
-            ? members[0]
-            : new CompositeValidator<T>(members);
-    }
-    return validator as IValidator<T>;
-}
 
-/**
- * La nature d'une erreur, lue par `instanceof` : le moteur a levé une garde, ou
- * le code consommateur a cassé.
- */
-function engineErrorKind(error: unknown): EngineError["kind"] {
-    return error instanceof EngineGuardError ? "guard-violation" : "hook-error";
+    /** A field used outside any form still gets a valid, empty read surface. */
+    private static detachedForm(name: string): FormView {
+        return {
+            name: `<detached:${name}>`,
+            status: "idle",
+            field: () => null,
+            values: () => ({}),
+        };
+    }
+
+    /** Un tableau devient un composite ; l'absence de validator, le validator par défaut. */
+    private static toValidator<T>(validator?: IValidator<T> | readonly IValidator<T>[]): IValidator<T> {
+        if (validator === undefined) {
+            return new DefaultValidator<T>();
+        }
+        if (Array.isArray(validator)) {
+            const members = validator as readonly IValidator<T>[];
+            return members.length === 1 && members[0] !== undefined
+                ? members[0]
+                : new CompositeValidator<T>(members);
+        }
+        return validator as IValidator<T>;
+    }
+
+    /**
+     * La nature d'une erreur, lue par `instanceof` : le moteur a levé une garde, ou
+     * le code consommateur a cassé.
+     */
+    private static engineErrorKind(error: unknown): EngineError["kind"] {
+        return error instanceof EngineGuardError ? "guard-violation" : "hook-error";
+    }
 }

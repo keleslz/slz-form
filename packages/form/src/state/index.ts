@@ -9,7 +9,5 @@ export * from "./VALIDITY_FLAGS";
 export * from "./ACTIVITY_FLAGS";
 export * from "./MARKER_FLAGS";
 export * from "./BEHAVIOR_FLAGS";
-export * from "./RESERVED_FLAGS";
-export * from "./isReservedFlag";
 export * from "./BehaviorState";
 export * from "./UiState";

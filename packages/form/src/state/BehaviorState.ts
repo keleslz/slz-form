@@ -2,7 +2,11 @@ import { EngineGuardError } from "../error/EngineError";
 import type { ActivityFlag } from "./ActivityFlag";
 import type { AnyUiFlag } from "./AnyUiFlag";
 import type { BehaviorFlag } from "./BehaviorFlag";
-import { isReservedFlag } from "./isReservedFlag";
+import { ACTIVITY_FLAGS } from "./ACTIVITY_FLAGS";
+import { BEHAVIOR_FLAGS } from "./BEHAVIOR_FLAGS";
+import { MARKER_FLAGS } from "./MARKER_FLAGS";
+import type { UiFlag } from "./UiFlag";
+import { VALIDITY_FLAGS } from "./VALIDITY_FLAGS";
 
 /**
  * The slice of UI state a **single** Behavior owns.
@@ -16,6 +20,23 @@ import { isReservedFlag } from "./isReservedFlag";
  * (invariant 13).
  */
 export class BehaviorState {
+    /**
+     * Les mots que le moteur se réserve.
+     *
+     * Sans cette garde, `mark("error")` publierait `pristine` **et** `error` — l'état
+     * impossible que le découpage en groupes exclusifs existe pour écarter — et
+     * `mark("loading")` allumerait une activité que rien ne pourrait éteindre, puisque
+     * l'union des flags cumulés ne se soustrait pas.
+     *
+     * Dérivée, jamais recopiée : un `MarkerFlag` ajouté demain est réservé d'office,
+     * sauf s'il rejoint explicitement `BEHAVIOR_FLAGS`.
+     */
+    private static readonly RESERVED_FLAGS: readonly UiFlag[] = [
+        ...VALIDITY_FLAGS,
+        ...ACTIVITY_FLAGS,
+        ...MARKER_FLAGS.filter((flag) => !BEHAVIOR_FLAGS.some((allowed) => allowed === flag)),
+    ];
+
     static readonly neutral: BehaviorState = new BehaviorState("idle", []);
 
     readonly activity: ActivityFlag;
@@ -41,7 +62,7 @@ export class BehaviorState {
     constructor(activity: ActivityFlag, markers: readonly AnyUiFlag[], activityStated = false) {
         this.activity = activity;
         this.markers = Object.freeze(
-            [...new Set(markers.map((flag) => refuseReserved(flag, "new BehaviorState")))].sort(),
+            [...new Set(markers.map((flag) => BehaviorState.refuseReserved(flag, "new BehaviorState")))].sort(),
         );
         this.activityStated = activityStated;
     }
@@ -70,12 +91,12 @@ export class BehaviorState {
      * (invariant 33).
      */
     mark(flag: BehaviorFlag): BehaviorState {
-        return this.with(refuseReserved(flag, "mark"));
+        return this.with(BehaviorState.refuseReserved(flag, "mark"));
     }
 
     /** Cesse d'émettre un flag — l'absence vaut défaut. */
     unmark(flag: BehaviorFlag): BehaviorState {
-        return this.without(refuseReserved(flag, "unmark"));
+        return this.without(BehaviorState.refuseReserved(flag, "unmark"));
     }
 
     lock(): BehaviorState {
@@ -131,21 +152,26 @@ export class BehaviorState {
         }
         return new BehaviorState(this.activity, this.markers.filter((f) => f !== flag), this.activityStated);
     }
-}
 
-/**
- * Un mot du moteur passé à `mark`/`unmark` est une erreur de conception du
- * behavior, pas une valeur à ignorer : la laisser passer publierait un état
- * impossible, la taire rendrait le behavior silencieusement inopérant.
- */
-function refuseReserved(flag: BehaviorFlag, method: string): BehaviorFlag {
-    if (isReservedFlag(flag)) {
-        // Garde du moteur : erreur typée, pour que le site du catch la classe en
-        // `guard-violation` sans lire le message.
-        throw new EngineGuardError(
-            `[slz] \`${method}("${String(flag)}")\` : "${String(flag)}" appartient au moteur. `
-            + "Un behavior émet la disponibilité (`lock`, `readOnly`, `hide`) et ses propres flags.",
-        );
+    /**
+     * Un mot du moteur passé à `mark`/`unmark` est une erreur de conception du
+     * behavior, pas une valeur à ignorer : la laisser passer publierait un état
+     * impossible, la taire rendrait le behavior silencieusement inopérant.
+     */
+    private static refuseReserved(flag: BehaviorFlag, method: string): BehaviorFlag {
+        if (BehaviorState.isReservedFlag(flag)) {
+            // Garde du moteur : erreur typée, pour que le site du catch la classe en
+            // `guard-violation` sans lire le message.
+            throw new EngineGuardError(
+                `[slz] \`${method}("${String(flag)}")\` : "${String(flag)}" appartient au moteur. `
+                + "Un behavior émet la disponibilité (`lock`, `readOnly`, `hide`) et ses propres flags.",
+            );
+        }
+        return flag;
     }
-    return flag;
+
+    /** Vrai si ce mot appartient au moteur et n'est pas à prendre. */
+    static isReservedFlag(flag: AnyUiFlag): boolean {
+        return BehaviorState.RESERVED_FLAGS.some((reserved) => reserved === flag);
+    }
 }

@@ -214,7 +214,7 @@ export class FieldArrayController<TRow extends FieldsShape> {
      */
     private publishContent(): void {
         const next = this.values();
-        const changed = !sameValues(next, this.lastValues);
+        const changed = !FieldArrayController.sameValues(next, this.lastValues);
         this.lastValues = next;
         this.emit(changed);
     }
@@ -260,32 +260,32 @@ export class FieldArrayController<TRow extends FieldsShape> {
         this.lastActivity = activity;
         this.onChanged(changes);
     }
-}
 
-/**
- * Comparaison structurelle des valeurs de lignes.
- *
- * Volontairement pas `JSON.stringify` : il **lève** sur une structure
- * circulaire ou un `BigInt` — depuis `change()`, donc dans le code appelant —
- * et il est **aveugle** à ce qu'il ne sait pas sérialiser, un `File` du DOM se
- * réduisant à `{}`. Or le moteur revendique `File` et `Date` comme valeurs.
- */
-function sameValues(
-    a: readonly Readonly<Record<string, unknown>>[],
-    b: readonly Readonly<Record<string, unknown>>[],
-): boolean {
-    return a.length === b.length && a.every((row, i) => sameRow(row, b[i]));
-}
-
-function sameRow(
-    a: Readonly<Record<string, unknown>>,
-    b: Readonly<Record<string, unknown>> | undefined,
-): boolean {
-    if (b === undefined) {
-        return false;
+    /**
+     * Comparaison structurelle des valeurs de lignes.
+     *
+     * Volontairement pas `JSON.stringify` : il **lève** sur une structure
+     * circulaire ou un `BigInt` — depuis `change()`, donc dans le code appelant —
+     * et il est **aveugle** à ce qu'il ne sait pas sérialiser, un `File` du DOM se
+     * réduisant à `{}`. Or le moteur revendique `File` et `Date` comme valeurs.
+     */
+    private static sameValues(
+        a: readonly Readonly<Record<string, unknown>>[],
+        b: readonly Readonly<Record<string, unknown>>[],
+    ): boolean {
+        return a.length === b.length && a.every((row, i) => FieldArrayController.sameRow(row, b[i]));
     }
-    // Une clé absente et une clé à `undefined` décrivent le même payload : un
-    // champ monté mais pas encore rempli n'est pas un changement de valeur.
-    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-    return [...keys].every((key) => Object.is(a[key], b[key]));
+
+    private static sameRow(
+        a: Readonly<Record<string, unknown>>,
+        b: Readonly<Record<string, unknown>> | undefined,
+    ): boolean {
+        if (b === undefined) {
+            return false;
+        }
+        // Une clé absente et une clé à `undefined` décrivent le même payload : un
+        // champ monté mais pas encore rempli n'est pas un changement de valeur.
+        const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+        return [...keys].every((key) => Object.is(a[key], b[key]));
+    }
 }
