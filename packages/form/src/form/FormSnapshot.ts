@@ -135,9 +135,9 @@ export class FormSnapshot {
         return this.name === other.name
             && this.status === other.status
             && this.fields.length === other.fields.length
-            && this.fields.every((field, i) => sameSummary(field, other.fields[i]))
+            && this.fields.every((field, i) => FormSnapshot.sameSummary(field, other.fields[i]))
             && this.arrays.length === other.arrays.length
-            && this.arrays.every((rows, i) => sameArray(rows, other.arrays[i]));
+            && this.arrays.every((rows, i) => FormSnapshot.sameArray(rows, other.arrays[i]));
     }
 
     /**
@@ -229,38 +229,38 @@ export class FormSnapshot {
                 return this.status === flag;
         }
     }
+
+    private static sameSummary(a: FieldSummary, b: FieldSummary | undefined): boolean {
+        return b !== undefined
+            && a.name === b.name
+            && Object.is(a.value, b.value)
+            && a.ui.equals(b.ui)
+            && FormSnapshot.sameMessages(a.errors, b.errors)
+            && a.failures.length === b.failures.length
+            && a.failures.every((failure, i) => failure === b.failures[i]);
+    }
+
+    private static sameArray(a: ArraySummary, b: ArraySummary | undefined): boolean {
+        return b !== undefined
+            && a.name === b.name
+            && a.ui.equals(b.ui)
+            && FormSnapshot.sameMessages(a.errors, b.errors)
+            && a.values.length === b.values.length
+            && a.values.every((row, i) => FormSnapshot.sameRow(row, b.values[i]));
+    }
+
+    private static sameMessages(a: readonly string[], b: readonly string[]): boolean {
+        return a.length === b.length && a.every((message, i) => message === b[i]);
+    }
+
+    private static sameRow(a: Readonly<Record<string, unknown>>, b: Readonly<Record<string, unknown>> | undefined): boolean {
+        if (b === undefined) {
+            return false;
+        }
+        const keys = Object.keys(a);
+        return keys.length === Object.keys(b).length
+            && keys.every((key) => Object.is(a[key], b[key]));
+    }
 }
 
 type FormValidity = "valid" | "error";
-
-function sameSummary(a: FieldSummary, b: FieldSummary | undefined): boolean {
-    return b !== undefined
-        && a.name === b.name
-        && Object.is(a.value, b.value)
-        && a.ui.equals(b.ui)
-        && sameMessages(a.errors, b.errors)
-        && a.failures.length === b.failures.length
-        && a.failures.every((failure, i) => failure === b.failures[i]);
-}
-
-function sameArray(a: ArraySummary, b: ArraySummary | undefined): boolean {
-    return b !== undefined
-        && a.name === b.name
-        && a.ui.equals(b.ui)
-        && sameMessages(a.errors, b.errors)
-        && a.values.length === b.values.length
-        && a.values.every((row, i) => sameRow(row, b.values[i]));
-}
-
-function sameMessages(a: readonly string[], b: readonly string[]): boolean {
-    return a.length === b.length && a.every((message, i) => message === b[i]);
-}
-
-function sameRow(a: Readonly<Record<string, unknown>>, b: Readonly<Record<string, unknown>> | undefined): boolean {
-    if (b === undefined) {
-        return false;
-    }
-    const keys = Object.keys(a);
-    return keys.length === Object.keys(b).length
-        && keys.every((key) => Object.is(a[key], b[key]));
-}

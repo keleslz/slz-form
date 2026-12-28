@@ -60,9 +60,8 @@ ne la contourne pas. Le refus lève une `EngineGuardError`, enregistrée dans
 `form.engineErrors` avec `kind: "guard-violation"`.
 
 Les mots du vocabulaire du moteur qu'un behavior **peut** poser sont `locked`,
-`readonly` et `invisible`, par `lock()`, `readOnly()` et `hide()`. La liste
-complète des mots réservés est exportée : `RESERVED_FLAGS`, et
-`isReservedFlag(word)` pour en tester un.
+`readonly` et `invisible`, par `lock()`, `readOnly()` et `hide()`. Pour
+tester un mot, `BehaviorState.isReservedFlag(word)`.
 
 ## Sur un champ, pas sur le formulaire {#on-a-field-not-on-the-form}
 

@@ -7,7 +7,6 @@ import {
     BehaviorState,
     FormController,
     FormSnapshot,
-    isReservedFlag,
     MARKER_FLAGS,
     UiState,
     VALIDITY_FLAGS,
@@ -527,12 +526,12 @@ describe("la garde ne casse pas ce qu'elle protège", () => {
         // vieillit en silence.
         for (const flag of MARKER_FLAGS) {
             const allowed = BEHAVIOR_FLAGS.some((behaviorFlag) => behaviorFlag === flag);
-            expect(isReservedFlag(flag), flag).toBe(!allowed);
+            expect(BehaviorState.isReservedFlag(flag), flag).toBe(!allowed);
         }
         for (const flag of [...VALIDITY_FLAGS, ...ACTIVITY_FLAGS]) {
-            expect(isReservedFlag(flag), flag).toBe(true);
+            expect(BehaviorState.isReservedFlag(flag), flag).toBe(true);
         }
-        expect(isReservedFlag("skeleton")).toBe(false);
+        expect(BehaviorState.isReservedFlag("skeleton")).toBe(false);
     });
 
     it("un mot refusé dans un behavior asynchrone atterrit sur le formulaire, pas dans la console", async () => {

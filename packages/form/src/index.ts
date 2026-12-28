@@ -23,9 +23,7 @@ export type { UiFlag } from "./state/UiFlag";
 export type { ValidityFlag } from "./state/ValidityFlag";
 export { ACTIVITY_FLAGS } from "./state/ACTIVITY_FLAGS";
 export { BEHAVIOR_FLAGS } from "./state/BEHAVIOR_FLAGS";
-export { isReservedFlag } from "./state/isReservedFlag";
 export { MARKER_FLAGS } from "./state/MARKER_FLAGS";
-export { RESERVED_FLAGS } from "./state/RESERVED_FLAGS";
 export { VALIDITY_FLAGS } from "./state/VALIDITY_FLAGS";
 
 // ── validation ────────────────────────────────────────────────────────────

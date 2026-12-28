@@ -127,8 +127,8 @@ pouvoir se contredire, donc ouvrir est sans risque. Les groupes exclusifs, eux,
 restent fermés : c'est là qu'on publierait un état qui n'existe pas.
 
 La garde est dans le code, pas seulement dans la doc : `mark`, `unmark` **et le
-constructeur de `BehaviorState`** refusent les mots du moteur
-(`RESERVED_FLAGS`). Les trois, parce qu'un behavior *retourne* une tranche :
+constructeur de `BehaviorState`** refusent les mots du moteur, la liste
+`RESERVED_FLAGS` que `BehaviorState` garde en privé et expose par `isReservedFlag`. Les trois, parce qu'un behavior *retourne* une tranche :
 garder la porte sans garder le mur laissait `new BehaviorState("idle",
 ["error"])` republier l'état impossible. `mark("error")` publierait
 `pristine` *et* `error` ; `mark("loading")` allumerait une activité que rien ne
@@ -397,7 +397,7 @@ Ajouter un champ = ajouter cette ligne. Le module `form` n'est pas touché.
 | 25 | Champs répétables | une ligne **est** un formulaire, identifiée et non indexée | réutilise graphe, validation et soumission ; retirer ou déplacer une ligne ne renomme rien, donc aucun `watch` ne pointe dans le vide |
 | 26 | Règle qui casse | constat `unverified` bloquant, plutôt que « valide » ou que l'ancien verdict | déclarer valide laisse passer ce que la règle aurait refusé ; garder l'ancien verdict le recolle à une autre valeur |
 | 27 | Surface de lecture | deux fonctions et des flags ; aucun booléen d'état | un booléen dérivé rend le flag facultatif, donc mort — c'est ce qu'avait fait `189b8de` en livrant l'API par flags et son contournement dans le même diff |
-| 28 | Flags de l'application | `mark`, `unmark` et le constructeur refusent les mots du moteur | un vocabulaire fermé bloque les besoins qu'on n'a pas prévus ; l'union de flags cumulés ne peut pas se contredire, l'ouvrir est donc sans risque — mais poser `error` ou `loading` par ce chemin publierait un état impossible, d'où `RESERVED_FLAGS` |
+| 28 | Flags de l'application | `mark`, `unmark` et le constructeur refusent les mots du moteur | un vocabulaire fermé bloque les besoins qu'on n'a pas prévus ; l'union de flags cumulés ne peut pas se contredire, l'ouvrir est donc sans risque — mais poser `error` ou `loading` par ce chemin publierait un état impossible, d'où la liste privée `BehaviorState.RESERVED_FLAGS` |
 | 29 | Verdict d'un champ | `errors` non vide, pas un flag | deux mots voisins — `error` affiché, `blocking` vrai — se confondaient à l'usage ; le verdict est déjà porté par une donnée que la vue lit de toute façon |
 | 30 | Verdict d'une liste | comme le formulaire : `valid` / `error`, jamais `pristine` | une liste est un agrégat, pas un champ qu'on touche ; sa validité est ce qui est vrai |
 | 31 | Travail en vol du formulaire | les champs **montés**, visibles ou non | la convergence attend un champ masqué ; un champ démonté, personne ne l'attend, et son activité ne redescendrait jamais |
@@ -453,7 +453,7 @@ Ajouter un champ = ajouter cette ligne. Le module `form` n'est pas touché.
 | 30 | Une ligne est un formulaire | `FieldArrayController` compose des `FormController` ; aucun nommage par chemins |
 | 31 | Une passe interrompue n'est pas un verdict | une règle qui casse ne rend rien : la valeur est publiée **non vérifiée** et bloque, jamais valide, jamais jugée par le verdict d'une autre saisie |
 | 32 | Aucun booléen d'état dans la surface de lecture | `FieldSnapshot`, `FormSnapshot`, `useField()` et `useForm()` n'exposent que `hasFlag` / `hasAny`, les données et les actions |
-| 33 | Un groupe exclusif a un vocabulaire fermé | `ValidityFlag` et `ActivityFlag` sont des unions closes ; seuls les flags cumulés acceptent ceux de l'application, et `RESERVED_FLAGS` s'en dérive au lieu de les recopier |
+| 33 | Un groupe exclusif a un vocabulaire fermé | `ValidityFlag` et `ActivityFlag` sont des unions closes ; seuls les flags cumulés acceptent ceux de l'application, et `BehaviorState.RESERVED_FLAGS` s'en dérive au lieu de les recopier |
 | 34 | Le démontage n'abandonne rien en vol | `unmount()` neutralise les tranches **et** appelle `validator.abandon()` ; sans quoi un champ démonté restait `loading` pour toujours |
 | 35 | Aucun hook ne peut faire dérailler le moteur | les sept hooks passent par `invoke`, la souscription à leur promesse aussi, et `isPromise` ne lève jamais — lire ou appeler `.then` d'un objet piégé ne sort ni de `mount()`, ni de `change()`, ni de `unmount()` |
 | 36 | L'activité publiée suit le travail en vol | `Pass { generation, detached, added, wantsLoading }`. La tranche reste **partagée** par behavior — `ctx.state` la rend telle quelle, les helpers en dépendent — mais l'**intention** est par passe : `setSlice` reçoit la passe qui écrit et lui impute ce qui apparaît. L'activité en est **dérivée** — `loading` si et seulement si une passe ouverte la veut —, donc une sœur qui retourne `ctx.state.idle()` ne dit plus que « moi, j'ai fini » ; et `release` ne retire que `added`, donc ce qu'une sœur vivante a posé survit. Deux corollaires payés d'un mutant chacun : une passe retombée qui écrit encore — un rappel externe parle en son nom — **rouvre la sienne**, détachée, au lieu d'en ouvrir une anonyme qui ne saurait plus l'écouter ; et une passe **supplantée** lâche son attente sans rien rendre, ce qu'elle avait posé ayant déjà été effacé par ce qui l'a supplantée |

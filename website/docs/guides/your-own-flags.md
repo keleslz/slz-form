@@ -59,9 +59,8 @@ it. The refusal throws an `EngineGuardError`, recorded in `form.engineErrors`
 with `kind: "guard-violation"`.
 
 The words a behavior **may** set from the engine's vocabulary are `locked`,
-`readonly` and `invisible`, through `lock()`, `readOnly()` and `hide()`. The
-full reserved list is exported: `RESERVED_FLAGS`, and `isReservedFlag(word)` to
-test one.
+`readonly` and `invisible`, through `lock()`, `readOnly()` and `hide()`. To
+test a word, `BehaviorState.isReservedFlag(word)`.
 
 ## On a field, not on the form
 
