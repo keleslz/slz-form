@@ -1,4 +1,4 @@
-import { BehaviorState } from "../state";
+import type { BehaviorState } from "../state";
 
 /**
  * L'état que porte un behavior pendant son travail asynchrone.
@@ -15,9 +15,3 @@ import { BehaviorState } from "../state";
  * ```
  */
 export type PendingState = (state: BehaviorState) => BehaviorState;
-
-/** Le champ est occupé et verrouillé : ce qu'on veut quand on va écrire dedans. */
-export const lockedWhilePending: PendingState = (state) => state.loading().lock();
-
-/** Le champ est occupé mais reste utilisable : ce qu'on veut pour une recherche. */
-export const openWhilePending: PendingState = (state) => state.loading();

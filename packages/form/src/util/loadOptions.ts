@@ -2,7 +2,8 @@ import type { BehaviorContext, IBehavior } from "../behavior";
 import type { FieldOption, OptionValue } from "../field";
 import type { BehaviorState } from "../state";
 import { createDebouncer, type Debouncer } from "./debounce";
-import { lockedWhilePending, type PendingState } from "./pending";
+import { lockedWhilePending } from "./lockedWhilePending";
+import type { PendingState } from "./PendingState";
 
 /** Ce qui relance le chargement de la liste. */
 export type LoadOptionsTrigger = "mount" | "change" | "dependency";

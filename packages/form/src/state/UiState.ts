@@ -1,5 +1,7 @@
 import type { BehaviorState } from "./BehaviorState";
-import type { ActivityFlag, AnyUiFlag, ValidityFlag } from "./UiFlag";
+import type { ActivityFlag } from "./ActivityFlag";
+import type { AnyUiFlag } from "./AnyUiFlag";
+import type { ValidityFlag } from "./ValidityFlag";
 
 /**
  * The merged UI state of one Field — what the consumer reads.

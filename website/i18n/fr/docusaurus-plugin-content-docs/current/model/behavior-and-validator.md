@@ -68,7 +68,7 @@ Le validator reçoit donc ce qu'il lui faut pour juger — jamais de quoi écrir
 
 Écrire des validators : [Valider](../guides/validate.md).
 
-## Écrire un behavior
+## Écrire un behavior {#writing-a-behavior}
 
 Un behavior est un objet simple (ou une instance de la classe de base
 `Behavior`, liée à la carte des champs — voir [Préremplir un champ](../guides/prefill.md))

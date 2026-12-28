@@ -37,18 +37,6 @@ export type WatchTrigger = "value" | "validity" | "activity";
  */
 export type WatchTarget = string | { readonly field: string; readonly on: readonly WatchTrigger[] };
 
-export const DEFAULT_TRIGGERS: readonly WatchTrigger[] = ["value"];
-
-/** Le nom observé, quelle que soit la forme déclarée. */
-export function watchedName(target: WatchTarget): string {
-    return typeof target === "string" ? target : target.field;
-}
-
-/** Les déclencheurs demandés — `["value"]` quand rien n'est précisé. */
-export function watchedTriggers(target: WatchTarget): readonly WatchTrigger[] {
-    return typeof target === "string" ? DEFAULT_TRIGGERS : target.on;
-}
-
 /** Ce qui a bougé chez un champ, par axe. */
 export interface FieldChanges {
     readonly value: boolean;

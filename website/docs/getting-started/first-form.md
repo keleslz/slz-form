@@ -156,9 +156,9 @@ Some of them also exist as plain functions, with their own signatures and no
 typing by the map: `lookup(fetcher, params)`, `loadOptions(fetcher, params)`,
 `prefill(fetcher)`, `lockWhile(condition, watch)`, `hideWhen(watch, predicate)`,
 `clearOn(watch)`, `readOnly()`. `suggest` and `lockUntilValid` exist only in
-`behaviorsFor`. `dependsOn(watch,
-effect)` and `createBehavior(definition)` help you write your own. Prefer the
-`behaviorsFor` versions.
+`behaviorsFor`. Prefer the `behaviorsFor` versions. To write your own, a plain
+object typed `IBehavior` is enough: see
+[Behavior or Validator?](../model/behavior-and-validator.md#writing-a-behavior).
 
 When no helper fits, you write the behavior by hand:
 [Prefill a field](../guides/prefill.md) shows the same need written three ways,

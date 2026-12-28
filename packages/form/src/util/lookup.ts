@@ -1,7 +1,8 @@
 import type { BehaviorContext, IBehavior } from "../behavior";
 import type { BehaviorState } from "../state";
 import { createDebouncer, type Debouncer } from "./debounce";
-import { lockedWhilePending, type PendingState } from "./pending";
+import { lockedWhilePending } from "./lockedWhilePending";
+import type { PendingState } from "./PendingState";
 
 export interface LookupParams {
     /**

@@ -1,5 +1,8 @@
 import { EngineGuardError } from "../error/EngineError";
-import { isReservedFlag, type ActivityFlag, type AnyUiFlag, type BehaviorFlag } from "./UiFlag";
+import type { ActivityFlag } from "./ActivityFlag";
+import type { AnyUiFlag } from "./AnyUiFlag";
+import type { BehaviorFlag } from "./BehaviorFlag";
+import { isReservedFlag } from "./isReservedFlag";
 
 /**
  * The slice of UI state a **single** Behavior owns.
