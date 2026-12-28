@@ -1,6 +1,6 @@
 import type { FieldNameOf, ValueOf } from "slz-form";
 import type { FormName, Forms, HiddenFields } from "@/form/Forms";
-import { useFieldOf } from "./useFieldOf";
+import { useFieldOf } from "@/form/register";
 
 /**
  * L'équivalent d'un `<input type="hidden">` : un champ qui part avec le

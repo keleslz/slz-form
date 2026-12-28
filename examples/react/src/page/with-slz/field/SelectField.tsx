@@ -3,7 +3,7 @@ import type { FormName } from "@/form/Forms";
 import { errorOf } from "./errorOf";
 import type { FieldProps, FieldsOfType } from "./FieldProps";
 import { REQUIRED_MESSAGE } from "./messages";
-import { useFieldOf } from "./useFieldOf";
+import { useFieldOf } from "@/form/register";
 
 /** Un select ; ses options viennent d'une réaction, statique ou distante. */
 export function SelectField<F extends FormName, K extends FieldsOfType<F, string>>(props: FieldProps<F, K, string> & { placeholder?: string }) {

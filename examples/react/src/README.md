@@ -64,9 +64,10 @@ Le typage vient de `form/Forms.ts` : `form` est contraint aux noms déclarés,
 réservé aux champs que `HiddenFields` lui attribue, et les autres composants les
 refusent.
 
-Un seul pont entre le registre, qui rend un `FormController<any>`, et la map
-typée : `page/with-slz/field/formOf.ts`. C'est le seul `as` de l'exemple qui touche
-un formulaire, et il est documenté là.
+`formOf` et `useFieldOf` viennent de l'adaptateur : `hooksForRegister<Forms>(register)`
+les lie une fois au registre et à la map des formulaires, dans `form/register.ts`.
+Le pont entre le registre, qui rend un `FormController<any>`, et la map typée est
+dans l'adaptateur, pas dans l'exemple : il n'y a plus aucun `as` ici.
 
 Un composant de champ ne s'abonne qu'à son contrôleur. Un autre champ qui
 change ne le fait pas rendre ; une réaction qui rejoue sur un champ observé

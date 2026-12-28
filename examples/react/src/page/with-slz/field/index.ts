@@ -6,7 +6,6 @@
  */
 export { CheckField } from "./CheckField";
 export { errorOf } from "./errorOf";
-export { formOf } from "./formOf";
 export type { FieldProps, FieldsOfType, VisibleFields } from "./FieldProps";
 export { HiddenField } from "./HiddenField";
 export { REQUIRED_MESSAGE, UNVERIFIED_MESSAGE } from "./messages";
@@ -15,6 +14,5 @@ export { Row } from "./Row";
 export { Section } from "./Section";
 export { SelectField } from "./SelectField";
 export { TextField } from "./TextField";
-export { useFieldOf } from "./useFieldOf";
 export { useWitness } from "./useWitness";
 export { WitnessedSection } from "./WitnessedSection";
