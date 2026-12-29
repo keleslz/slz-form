@@ -40,6 +40,8 @@
 .entry:hover { border-color: var(--ifm-color-primary); }
 /* The request that just landed: a red that lightens to the right, then fades. */
 .entry::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: linear-gradient(100deg, #ef4444, rgba(239, 68, 68, 0.12)); opacity: 0; }
+/* The flying copy of a landing card, laid over the column so the scrolling list cannot clip it. */
+.ghost { position: absolute; z-index: 3; margin: 0; pointer-events: none; list-style: none; border-color: var(--ifm-color-primary); }
 .today { border-color: var(--ifm-color-primary); }
 .entryDay { grid-row: span 2; font-size: 0.75rem; font-weight: 700; color: var(--slz-muted); letter-spacing: 0.05em; transition: color 0.4s ease; }
 .today .entryDay { color: var(--slz-heading); }

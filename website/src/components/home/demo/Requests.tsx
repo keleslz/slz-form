@@ -95,17 +95,48 @@ export function Requests({ days, position, calm, onPick }: Props): ReactNode {
     );
 }
 
-/** The new request falls from above the list; the red of its arrival fades out. */
+let ghost: HTMLElement | null = null;
+
+/**
+ * The new request falls from above the list; the red of its arrival fades out.
+ * A copy flies instead of the card itself: the list scrolls, so anything that
+ * leaves its box would be clipped by a straight edge.
+ */
 function land(card: HTMLLIElement, list: HTMLOListElement): void {
+    const host = list.parentElement;
+    const clone = card.cloneNode(true);
+    if (!host || !(clone instanceof HTMLElement)) {
+        return;
+    }
+    ghost?.remove();
+    const at = card.getBoundingClientRect();
+    const box = host.getBoundingClientRect();
+    clone.classList.add(styles.ghost);
+    clone.setAttribute("aria-hidden", "true");
+    clone.style.left = `${at.left - box.left - host.clientLeft}px`;
+    clone.style.top = `${at.top - box.top - host.clientTop}px`;
+    clone.style.width = `${at.width}px`;
+    host.appendChild(clone);
+    ghost = clone;
+
     const total = 620;
     const hit = IMPACT_MS / total;
-    card.animate([{ opacity: 1 }, { opacity: 1, offset: 0.25, easing: "ease-out" }, { opacity: 0 }], { duration: 2200, pseudoElement: "::before" });
-    card.animate([
+    for (const node of [card, clone]) {
+        node.animate([{ opacity: 1 }, { opacity: 1, offset: 0.25, easing: "ease-out" }, { opacity: 0 }], { duration: 2200, pseudoElement: "::before" });
+    }
+    card.animate([{ opacity: 0 }, { opacity: 0 }], { duration: total });
+    const flight = clone.animate([
         { opacity: 0, transform: "translateY(-70px) scale(1.4) rotate(-4deg)", easing: "cubic-bezier(0.6, 0, 0.9, 0.4)" },
         { opacity: 1, offset: hit * 0.45, transform: "translateY(-48px) scale(1.28) rotate(-3deg)", easing: "cubic-bezier(0.7, 0, 1, 0.6)" },
         { opacity: 1, offset: hit, transform: "translateY(5px) scale(1.02, 0.86)", boxShadow: "0 0 0 5px rgba(239, 68, 68, 0.45)", easing: "ease-out" },
         { opacity: 1, offset: hit + 0.2, transform: "translateY(-4px) scale(0.99, 1.05)", boxShadow: "0 0 0 12px rgba(239, 68, 68, 0.14)", easing: "ease-in-out" },
         { opacity: 1, transform: "none", boxShadow: "0 0 0 18px rgba(239, 68, 68, 0)" },
-    ], { duration: total });
+    ], { duration: total, fill: "forwards" });
+    flight.onfinish = () => {
+        clone.remove();
+        if (ghost === clone) {
+            ghost = null;
+        }
+    };
     list.animate([{ transform: "none" }, { transform: "translate(-3px, 4px)" }, { transform: "translate(3px, -2px)" }, { transform: "translate(-1px, 1px)" }, { transform: "none" }], { duration: 260, delay: IMPACT_MS });
 }
