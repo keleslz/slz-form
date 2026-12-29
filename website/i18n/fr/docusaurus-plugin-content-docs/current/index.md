@@ -8,11 +8,6 @@ description: Un moteur de formulaires TypeScript, indépendant de tout framework
 
 # slz-form
 
-:::warning Pré-publication
-Les packages se construisent et passent leurs tests, mais **rien n'est encore
-sur npm**. L'API peut encore changer.
-:::
-
 slz-form est un moteur de formulaires écrit en TypeScript, sans aucun framework
 à l'intérieur. Vous déclarez vos champs, les réactions que vous leur branchez et
 les règles qui les jugent. Le moteur porte les valeurs, les états d'interface et

@@ -9,6 +9,8 @@ on:
       - "website/**"
       - "docs/**"
       - "packages/*/src/**"
+      - "packages/*/package.json"
+      - "packages/*/tsup.config.ts"
       - ".github/workflows/docs.yml"
   push:
     branches: [master]
@@ -16,6 +18,8 @@ on:
       - "website/**"
       - "docs/**"
       - "packages/*/src/**"
+      - "packages/*/package.json"
+      - "packages/*/tsup.config.ts"
       - ".github/workflows/docs.yml"
   # Pour republier sans avoir rien changé — par exemple après avoir activé
   # Pages dans les réglages du dépôt.
@@ -51,6 +55,11 @@ jobs:
       # ne se génère pas.
       - name: Installer la racine
         run: npm ci
+
+      # La page d'accueil importe les paquets du workspace (`file:../packages/*`),
+      # qui pointent sur leur `dist` : sans ce build, le site ne les résout pas.
+      - name: Construire les paquets
+        run: npm run build:packages
 
       - name: Installer le site
         working-directory: website

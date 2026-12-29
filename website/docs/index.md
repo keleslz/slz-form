@@ -8,11 +8,6 @@ description: A TypeScript-first, framework-agnostic form engine where the UI is 
 
 # slz-form
 
-:::warning Pre-release
-The packages build and pass their tests, but **nothing is on npm yet**. The API
-may still change.
-:::
-
 slz-form is a form engine written in TypeScript, with no framework inside. You
 declare your fields, the reactions you attach to them and the rules that judge
 them. The engine owns the values, the UI states and the links between fields.

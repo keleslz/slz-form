@@ -1,0 +1,36 @@
+.player { display: flex; align-items: center; gap: 0.4rem; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--slz-border); }
+.ctl {
+    font: inherit;
+    font-size: 0.7rem;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--slz-border);
+    background: var(--slz-bg);
+    color: var(--slz-heading);
+    cursor: pointer;
+}
+.ctl:hover { border-color: var(--ifm-color-primary); color: var(--ifm-color-primary); }
+.ctl:disabled { opacity: 0.35; cursor: default; }
+.play { width: 36px; height: 36px; background: var(--ifm-color-primary); border-color: var(--ifm-color-primary); color: #fff; font-size: 0.8rem; }
+.play:hover { color: #fff; }
+.scrub { flex: 1; position: relative; margin: 0 0.5rem; padding-bottom: 1.1rem; }
+.range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    margin: 0;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+}
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ifm-color-primary); border: 2px solid var(--slz-bg); box-shadow: 0 0 0 1px var(--ifm-color-primary); }
+.range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ifm-color-primary); border: 2px solid var(--slz-bg); box-shadow: 0 0 0 1px var(--ifm-color-primary); }
+.ticks { position: absolute; left: 7px; right: 7px; bottom: -2px; display: flex; justify-content: space-between; }
+.ticks span { position: relative; width: 1px; height: 0.8rem; font-size: 0.72rem; font-weight: 700; color: var(--slz-muted); line-height: 1; }
+.ticks span::before { content: attr(data-label); position: absolute; top: 0; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.ticks .tickDone { color: var(--ifm-color-primary); }
+.pos { font-size: 0.75rem; font-weight: 600; color: var(--slz-muted); white-space: nowrap; }

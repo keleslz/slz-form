@@ -16,12 +16,6 @@ narrowing of field names and values depends on it.
 npm install core-slz-form react-slz-form
 ```
 
-:::warning Pre-release
-Nothing is on npm yet. The names `core-slz-form`, `react-slz-form`,
-`angular-slz-form` and `vue-slz-form` are available, and the API may still
-move.
-:::
-
 The engine alone is enough if you do not use React:
 
 ```bash

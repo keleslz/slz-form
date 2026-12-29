@@ -12,9 +12,6 @@ the state, the UI states, and the interactions between fields.
 
 </div>
 
-> **Pre-release.** The packages build and pass their tests, but nothing is on
-> npm yet and the API may still move.
-
 ---
 
 A form is rarely hard because of its values. It is hard because of everything

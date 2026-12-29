@@ -1,0 +1,66 @@
+.label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--slz-muted);
+}
+.timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0.25rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1 1 0;
+    min-height: 12rem;
+    max-height: 22rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+.entry {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 0.6rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--slz-border);
+    background: var(--slz-bg);
+    font-size: 0.8rem;
+    color: var(--slz-text);
+    transition: border-color 0.4s ease;
+    position: relative;
+    isolation: isolate;
+    cursor: pointer;
+}
+.entry:hover { border-color: var(--ifm-color-primary); }
+/* The request that just landed: a red that lightens to the right, then fades. */
+.entry::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: linear-gradient(100deg, #ef4444, rgba(239, 68, 68, 0.12)); opacity: 0; }
+/* The flying copy of a landing card, laid over the column so the scrolling list cannot clip it. */
+.ghost { position: absolute; z-index: 3; margin: 0; pointer-events: none; list-style: none; border-color: var(--ifm-color-primary); }
+.today { border-color: var(--ifm-color-primary); }
+.entryDay { grid-row: span 2; font-size: 0.75rem; font-weight: 700; color: var(--slz-muted); letter-spacing: 0.05em; transition: color 0.4s ease; }
+.today .entryDay { color: var(--slz-heading); }
+.entryWhat { font-weight: 600; color: var(--slz-heading); }
+.brick {
+    display: inline-block;
+    margin: 0 0.3rem 0.2rem 0;
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 0.75rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    background: var(--slz-inline-code-bg);
+    color: var(--slz-heading);
+}
+.brick_add::before { content: "+ "; color: var(--slz-flag-valid); font-weight: 700; }
+.brick_edit::before { content: "~ "; color: var(--slz-flag-loading); font-weight: 700; }
+.brick_del { text-decoration: line-through; color: var(--slz-muted); }
+.brick_del::before { content: "− "; color: var(--slz-flag-error); font-weight: 700; text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .entry, .entryDay { transition: none; }
+}
