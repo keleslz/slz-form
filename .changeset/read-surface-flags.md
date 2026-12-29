@@ -1,6 +1,6 @@
 ---
-"slz-form": minor
-"slz-react-form": minor
+"core-slz-form": minor
+"react-slz-form": minor
 ---
 
 La lecture, ce sont deux fonctions et des flags.

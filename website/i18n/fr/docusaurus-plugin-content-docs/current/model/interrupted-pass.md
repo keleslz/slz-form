@@ -60,7 +60,7 @@ indisponible attrape la panne et le dit. Elle a alors **conclu**, et la
 soumission peut partir :
 
 ```ts
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 
 class Available extends IValidator<string> {
     protected async validate(value: string, report: ValidationReport) {

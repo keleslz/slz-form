@@ -7,7 +7,7 @@ import { DebugTabs } from "@/component/DebugTabs";
 import { FlagIcons } from "@/component/FlagIcons";
 import { spotField } from "@/component/spotField";
 import { CONTEXT_NAMES, vehicleOrderForm } from "@/form";
-import { hooksFor } from "slz-react-form";
+import { hooksFor } from "react-slz-form";
 
 const { useForm } = hooksFor(vehicleOrderForm);
 

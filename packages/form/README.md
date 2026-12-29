@@ -4,20 +4,20 @@ Moteur de formulaires **agnostique de tout framework**. Zéro dépendance.
 
 Il porte toute la logique — machine à états des champs, cycle de vie, behaviors,
 validators, orchestration asynchrone, réactivité entre champs — et n'a
-connaissance d'aucun framework. Les adapters (`slz-react-form`,
-`slz-angular-form`, `slz-vue-form`) se limitent au pont framework ↔ core.
+connaissance d'aucun framework. Les adapters (`react-slz-form`,
+`angular-slz-form`, `vue-slz-form`) se limitent au pont framework ↔ core.
 
 📖 **[Documentation complète](https://keleslz.github.io/slz-form/fr/)** —
 guides, modèle, et référence d'API générée depuis les sources.
 
 ```bash
-npm install slz-form
+npm install core-slz-form
 ```
 
 ## En trente secondes
 
 ```ts
-import { FormController, IValidator, type ValidationReport } from "slz-form";
+import { FormController, IValidator, type ValidationReport } from "core-slz-form";
 
 class EmailValidator extends IValidator<string> {
     protected validate(value: string, report: ValidationReport) {
@@ -68,7 +68,7 @@ connaître.
 | Préremplir, valider, dépendances, listes | [guides](https://keleslz.github.io/slz-form/fr/docs/guides/prefill) |
 | Soumettre : `submit()` est une porte, pas un envoi | [guide](https://keleslz.github.io/slz-form/fr/docs/guides/submit) |
 | Utiliser le moteur sans framework | [guide](https://keleslz.github.io/slz-form/fr/docs/guides/without-a-framework) |
-| Signatures exactes | [référence API](https://keleslz.github.io/slz-form/fr/docs/reference/slz-form) |
+| Signatures exactes | [référence API](https://keleslz.github.io/slz-form/fr/docs/reference/core-slz-form) |
 | Arbitrages et invariants d'architecture | [`docs/MODEL.md`](https://github.com/keleslz/slz-form/blob/master/docs/MODEL.md) |
 
 ## Portée

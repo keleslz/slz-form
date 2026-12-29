@@ -7,7 +7,7 @@ description: Drive the engine from plain JavaScript — read a snapshot, subscri
 
 # Without a framework
 
-The core, `slz-form`, has no framework inside. The React adapter is only a thin
+The core, `core-slz-form`, has no framework inside. The React adapter is only a thin
 layer over three things every field and form already exposes, and you can use
 them directly — from plain DOM code, a web component, or another framework.
 
@@ -22,7 +22,7 @@ them directly — from plain DOM code, a web component, or another framework.
 A newsletter form in plain TypeScript and DOM — one email field and a button:
 
 ```ts
-import { FormController, IValidator, type ValidationReport } from "slz-form";
+import { FormController, IValidator, type ValidationReport } from "core-slz-form";
 
 class EmailValidator extends IValidator<string> {
     protected validate(value: string, report: ValidationReport): void {
@@ -170,7 +170,7 @@ and a `form`); `append()`, `remove(id)`, `move(from, to)` and `clear()` change
 them; `listen` / `getSnapshot` follow those changes:
 
 ```ts
-import { FormController, type FieldArray } from "slz-form";
+import { FormController, type FieldArray } from "core-slz-form";
 
 const invoiceForm = new FormController<{ lines: FieldArray<{ label: string; qty: number }> }>({ name: "invoice" });
 const lines = invoiceForm.array("lines");
@@ -195,4 +195,4 @@ An adapter for Angular, Vue or anything else comes down to four steps: create
 the field when the component is created, call `mount()` / `unmount()` with the
 component's lifecycle, feed `listen` / `getSnapshot` to the framework's
 reactivity, and call `change` / `blur` / `focus` from the input's events. The
-React adapter, `slz-react-form`, is a working example in a few hundred lines.
+React adapter, `react-slz-form`, is a working example in a few hundred lines.

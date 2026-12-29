@@ -1,4 +1,4 @@
-import { FormController, IValidator, type ValidationReport } from "slz-form";
+import { FormController, IValidator, type ValidationReport } from "core-slz-form";
 import { describe, expect, it } from "vitest";
 import { DebouncedWhenValidator } from "@/form";
 import { until } from "../helpers";

@@ -16,7 +16,7 @@ sont créés et montés par vos saisies (`useField` en React, `form.field(...)` 
 
 ```ts
 // src/form/signup-form.ts
-import { FormController } from "slz-form";
+import { FormController } from "core-slz-form";
 
 type SignupFields = { email: string; password: string };
 
@@ -125,7 +125,7 @@ deux fois, suivez-la vous-même.
 
 ```ts
 // src/form/signup-form.ts (continued)
-import { hooksFor } from "slz-react-form";
+import { hooksFor } from "react-slz-form";
 
 export const { useField, useForm } = hooksFor(signupForm);
 ```
@@ -166,7 +166,7 @@ Valider) et donnez-lui les constats du serveur. Montez le champ : un champ non
 monté n'est ni jugé ni envoyé, et rien ne vous prévient.
 
 ```ts
-import { ExternalValidator } from "slz-form";
+import { ExternalValidator } from "core-slz-form";
 
 const emailTaken = new ExternalValidator<string>();
 
@@ -192,7 +192,7 @@ lui-même, et gardez l'instance au niveau du module pour que `save()` puisse
 l'atteindre :
 
 ```tsx
-import { ExternalValidator } from "slz-form";
+import { ExternalValidator } from "core-slz-form";
 import { useField } from "./form/signup-form";
 import { EmailValidator } from "./form/validators";
 

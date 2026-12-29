@@ -1,4 +1,4 @@
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 
 /**
  * Trois états (B58) : vide valide, invalide, ou une forme connue — nationale

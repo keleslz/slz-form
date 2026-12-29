@@ -44,7 +44,7 @@ catches the failure and says so. It has then **concluded**, and the submission
 can go through:
 
 ```ts
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 
 class Available extends IValidator<string> {
     protected async validate(value: string, report: ValidationReport) {

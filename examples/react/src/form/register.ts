@@ -1,5 +1,5 @@
-import { FormRegister } from "slz-form";
-import { hooksForRegister } from "slz-react-form";
+import { FormRegister } from "core-slz-form";
+import { hooksForRegister } from "react-slz-form";
 import { vehicleOrderForm } from "./FormController";
 import type { Forms } from "./Forms";
 

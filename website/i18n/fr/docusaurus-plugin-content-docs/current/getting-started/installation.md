@@ -13,29 +13,29 @@ l'affinage des types des noms de champ et des valeurs en dépend.
 ## Dans votre application
 
 ```bash
-npm install slz-form slz-react-form
+npm install core-slz-form react-slz-form
 ```
 
 :::warning Pré-publication
-Rien n'est encore sur npm. Les noms `slz-form`, `slz-react-form`,
-`slz-angular-form` et `slz-vue-form` sont libres, et l'API peut encore bouger.
+Rien n'est encore sur npm. Les noms `core-slz-form`, `react-slz-form`,
+`angular-slz-form` et `vue-slz-form` sont libres, et l'API peut encore bouger.
 :::
 
 Le moteur seul suffit si vous n'utilisez pas React :
 
 ```bash
-npm install slz-form
+npm install core-slz-form
 ```
 
-`slz-form` n'a **aucune dépendance de production** et n'expose que de l'**ESM** —
+`core-slz-form` n'a **aucune dépendance de production** et n'expose que de l'**ESM** —
 pas de build CommonJS.
 
 ### Une seule copie de chaque
 
-De l'adapter React, `slz-form` et `react` sont des **peer dependencies** : votre
+De l'adapter React, `core-slz-form` et `react` sont des **peer dependencies** : votre
 application doit résoudre une seule copie de chacun.
 
-Deux copies de React cassent les hooks. Deux copies de `slz-form` cassent le
+Deux copies de React cassent les hooks. Deux copies de `core-slz-form` cassent le
 test `instanceof BehaviorState` du moteur — les flags sont alors
 **silencieusement** ignorés, ce qui est bien pire qu'une erreur. Si un behavior
 semble n'avoir aucun effet, vérifiez ce point d'abord.

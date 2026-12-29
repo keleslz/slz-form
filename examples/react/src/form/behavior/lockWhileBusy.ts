@@ -1,4 +1,4 @@
-import type { BehaviorContext, IBehavior } from "slz-form";
+import type { BehaviorContext, IBehavior } from "core-slz-form";
 
 /**
  * Verrouille le champ tant qu'un autre champ **travaille** (B22) : les champs

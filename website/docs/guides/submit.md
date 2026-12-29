@@ -16,7 +16,7 @@ created and mounted by your inputs (`useField` in React, `form.field(...)` then
 
 ```ts
 // src/form/signup-form.ts
-import { FormController } from "slz-form";
+import { FormController } from "core-slz-form";
 
 type SignupFields = { email: string; password: string };
 
@@ -122,7 +122,7 @@ that request is slow and must not be sent twice, keep track of it yourself.
 
 ```ts
 // src/form/signup-form.ts (continued)
-import { hooksFor } from "slz-react-form";
+import { hooksFor } from "react-slz-form";
 
 export const { useField, useForm } = hooksFor(signupForm);
 ```
@@ -162,7 +162,7 @@ Validate) and give it the server's issues. Mount the field: an unmounted field
 is neither judged nor sent, and nothing warns you.
 
 ```ts
-import { ExternalValidator } from "slz-form";
+import { ExternalValidator } from "core-slz-form";
 
 const emailTaken = new ExternalValidator<string>();
 
@@ -188,7 +188,7 @@ creates a field reads its parameters. So give the `ExternalValidator` to
 it:
 
 ```tsx
-import { ExternalValidator } from "slz-form";
+import { ExternalValidator } from "core-slz-form";
 import { useField } from "./form/signup-form";
 import { EmailValidator } from "./form/validators";
 

@@ -35,7 +35,7 @@ if (!(await form.submit())) {
 To know about those failures, catch inside your `fetch`, or use `onError`:
 
 ```ts
-import { behaviorsFor } from "slz-form";
+import { behaviorsFor } from "core-slz-form";
 
 const { loadOptions } = behaviorsFor(form);
 
@@ -134,7 +134,7 @@ find these.
 ## A rule that crashes
 
 ```ts
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 
 class Available extends IValidator<string> {
     protected async validate(value: string, report: ValidationReport) {

@@ -5,7 +5,7 @@ import type {
     FormRegister,
     MetaOf,
     ValueOf,
-} from "slz-form";
+} from "core-slz-form";
 import { useFieldOn, type UseFieldParams, type UseFieldResult } from "./useField";
 
 /**

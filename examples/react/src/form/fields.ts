@@ -1,4 +1,4 @@
-import type { Field } from "slz-form";
+import type { Field } from "core-slz-form";
 import type { AdvisorRecord, DealerRecord, OptionPackRecord } from "@/api";
 
 /**

@@ -8,8 +8,8 @@ import type {
     FormSnapshot,
     MetaOf,
     ValueOf,
-} from "slz-form";
-import type { RowOf } from "slz-form";
+} from "core-slz-form";
+import type { RowOf } from "core-slz-form";
 import { useFieldOn, type UseFieldParams, type UseFieldResult } from "./useField";
 import { useFieldArrayOn, type UseFieldArrayResult } from "./useFieldArray";
 

@@ -1,4 +1,4 @@
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 
 /** Ne s'exprime que sur une valeur non vide : un email facultatif laissé blanc passe (B56). */
 export class EmailValidator extends IValidator<string> {

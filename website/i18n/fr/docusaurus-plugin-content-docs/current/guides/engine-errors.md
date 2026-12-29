@@ -37,7 +37,7 @@ Pour être informé de ces pannes, attrapez l'erreur dans votre `fetch`, ou
 utilisez `onError` :
 
 ```ts
-import { behaviorsFor } from "slz-form";
+import { behaviorsFor } from "core-slz-form";
 
 const { loadOptions } = behaviorsFor(form);
 
@@ -146,7 +146,7 @@ de validation qui lève **de façon synchrone** est enregistrée avec
 ## Une règle qui casse
 
 ```ts
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 
 class Available extends IValidator<string> {
     protected async validate(value: string, report: ValidationReport) {

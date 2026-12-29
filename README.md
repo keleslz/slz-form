@@ -77,12 +77,12 @@ const { hasAny } = useForm();
 ## Installation
 
 ```bash
-npm install slz-form            # the framework-agnostic engine
-npm install slz-react-form      # the React adapter (optional)
+npm install core-slz-form       # the framework-agnostic engine
+npm install react-slz-form      # the React adapter (optional)
 ```
 
-`slz-form` has **zero runtime dependencies**. `slz-react-form` declares `react`
-and `slz-form` as peers: your app must resolve a single copy of each.
+`core-slz-form` has **zero runtime dependencies**. `react-slz-form` declares `react`
+and `core-slz-form` as peers: your app must resolve a single copy of each.
 
 ## Requirements
 
@@ -98,7 +98,7 @@ The engine is framework-free. You declare a field map, create fields on it, read
 their state, and gate submission — no React in sight:
 
 ```ts
-import { FormController, IValidator, type ValidationReport } from "slz-form";
+import { FormController, IValidator, type ValidationReport } from "core-slz-form";
 
 type SignupFields = { email: string; password: string };
 
@@ -204,7 +204,7 @@ each setting its own flags.
 your field map — the names below are all narrowed to your fields:
 
 ```ts
-import { behaviorsFor, FormController } from "slz-form";
+import { behaviorsFor, FormController } from "core-slz-form";
 
 type CarFields = { brand: string; otherBrand: string; consent: boolean };
 
@@ -243,7 +243,7 @@ When no helper fits, a behavior is just an object — the full lifecycle is
 `onSubmit` / `onUnmount`, each receiving a `ctx`:
 
 ```ts
-import type { IBehavior } from "slz-form";
+import type { IBehavior } from "core-slz-form";
 
 const greetOnMount: IBehavior<string> = {
     onMount: (ctx) => ctx.setValue("hello"),
@@ -258,7 +258,7 @@ sources. You extend `IValidator<T>` and report findings, each carrying a
 severity and an optional `code`:
 
 ```ts
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 
 class UsernameValidator extends IValidator<string> {
     protected validate(value: string, report: ValidationReport): void {
@@ -272,7 +272,7 @@ Validators compose (pass an array — their findings are aggregated) and can be
 wrapped:
 
 ```ts
-import { DebouncedValidator } from "slz-form";
+import { DebouncedValidator } from "core-slz-form";
 
 new DebouncedValidator(new UsernameValidator(), 400);
 ```
@@ -297,7 +297,7 @@ only then is it re-run when they change. Reading an undeclared field with
 so read that buffer while you develop:
 
 ```ts
-import { IValidator, type ValidationReport, type ValidationContext } from "slz-form";
+import { IValidator, type ValidationReport, type ValidationContext } from "core-slz-form";
 
 class ConfirmPasswordValidator extends IValidator<string> {
     watch = ["password"];
@@ -323,7 +323,7 @@ A repeatable list has **no path-based naming**. Each row *is* a full
 renames nothing, and no `watch` ever starts pointing into the void.
 
 ```ts
-import { FormController, type FieldArray } from "slz-form";
+import { FormController, type FieldArray } from "core-slz-form";
 
 type OrderFields = { lines: FieldArray<{ product: string; qty: number }> };
 
@@ -412,11 +412,11 @@ cleared by `reset()`.
 
 ## React
 
-`slz-react-form` is a thin bridge — hooks only, no provider, zero business rules.
+`react-slz-form` is a thin bridge — hooks only, no provider, zero business rules.
 `hooksFor(form)` returns hooks already bound to your field map:
 
 ```tsx
-import { hooksFor } from "slz-react-form";
+import { hooksFor } from "react-slz-form";
 
 const { useField, useForm } = hooksFor(form);
 
@@ -511,8 +511,8 @@ excellent at what they do.
 
 | Package | What it is |
 |---|---|
-| [`slz-form`](./packages/form) | The framework-agnostic engine. Zero runtime deps. |
-| [`slz-react-form`](./packages/react-form) | The React adapter — hooks, no provider. |
+| [`core-slz-form`](./packages/form) | The framework-agnostic engine. Zero runtime deps. |
+| [`react-slz-form`](./packages/react-form) | The React adapter — hooks, no provider. |
 
 Angular and Vue adapters are planned against the same contract.
 

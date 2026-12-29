@@ -1,4 +1,4 @@
-import type { FieldNameOf } from "slz-form";
+import type { FieldNameOf } from "core-slz-form";
 import { type VehicleOrderFields } from "../fields";
 import { vehicleOrderForm } from "../FormController";
 

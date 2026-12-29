@@ -13,30 +13,30 @@ narrowing of field names and values depends on it.
 ## In your application
 
 ```bash
-npm install slz-form slz-react-form
+npm install core-slz-form react-slz-form
 ```
 
 :::warning Pre-release
-Nothing is on npm yet. The names `slz-form`, `slz-react-form`,
-`slz-angular-form` and `slz-vue-form` are available, and the API may still
+Nothing is on npm yet. The names `core-slz-form`, `react-slz-form`,
+`angular-slz-form` and `vue-slz-form` are available, and the API may still
 move.
 :::
 
 The engine alone is enough if you do not use React:
 
 ```bash
-npm install slz-form
+npm install core-slz-form
 ```
 
-`slz-form` has **zero runtime dependencies** and ships **ESM** only — no
+`core-slz-form` has **zero runtime dependencies** and ships **ESM** only — no
 CommonJS build.
 
 ### A single copy of each
 
-`slz-form` and `react` are **peer dependencies** of the React adapter: your
+`core-slz-form` and `react` are **peer dependencies** of the React adapter: your
 application must resolve a single copy of each.
 
-Two copies of React break hooks. Two copies of `slz-form` break the engine's
+Two copies of React break hooks. Two copies of `core-slz-form` break the engine's
 `instanceof BehaviorState` check — flags are then **silently** ignored, which
 is far worse than an error. If a behavior seems to have no effect, check this
 first.

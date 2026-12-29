@@ -12,14 +12,14 @@ export default defineConfig({
         // the engine hot-reloads the demo without a rebuild. A real consumer resolves
         // `dist` through the packages' `exports` instead.
         alias: {
-            "slz-react-form": source("../../packages/react-form/src/index.ts"),
-            "slz-form": source("../../packages/form/src/index.ts"),
+            "react-slz-form": source("../../packages/react-form/src/index.ts"),
+            "core-slz-form": source("../../packages/form/src/index.ts"),
         },
         // `@/` is the root of `src`, declared once in tsconfig `paths`. Imports that
         // cross a top-level folder use it; imports inside a folder stay relative.
         tsconfigPaths: true,
         // A single copy of each: two copies of React break hooks, and two copies of
         // slz-form break the `instanceof BehaviorState` check inside the engine.
-        dedupe: ["react", "react-dom", "slz-form"],
+        dedupe: ["react", "react-dom", "core-slz-form"],
     },
 });

@@ -13,7 +13,7 @@ Aucun framework n'est nécessaire : ce code tourne tel quel dans un navigateur,
 sous Node, Deno ou Bun.
 
 ```ts
-import { FormController, IValidator, type ValidationReport } from "slz-form";
+import { FormController, IValidator, type ValidationReport } from "core-slz-form";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -66,8 +66,8 @@ React en dérivent, donc ils sont typés par la map :
 
 ```ts
 // src/form/car-configuration-form.ts
-import { behaviorsFor, FormController } from "slz-form";
-import { hooksFor } from "slz-react-form";
+import { behaviorsFor, FormController } from "core-slz-form";
+import { hooksFor } from "react-slz-form";
 
 export type CarFields = {
     brand: string;
@@ -154,7 +154,7 @@ Quelques options bonnes à connaître :
 `prefill` et `lookup` laissent la valeur inchangée si `fetch` échoue, et
 n'enregistrent rien : si vous avez besoin de le savoir, attrapez l'erreur dans
 votre `fetch`. Les signatures exactes sont dans la
-[référence API](/docs/reference/slz-form).
+[référence API](/docs/reference/core-slz-form).
 
 Certains existent aussi en fonctions nues, avec leurs propres signatures et
 sans typage par la map : `lookup(fetcher, params)`,

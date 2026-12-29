@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { saveOrder } from "@/api";
 import { useFieldOf } from "@/form/register";
-import { hooksFor } from "slz-react-form";
+import { hooksFor } from "react-slz-form";
 import { serverIssues, toVehicleOrderPatch, toVehicleOrderPayload, type OrderMode, vehicleOrderForm } from "@/form";
 import { countRender } from "@/component/renderCounter";
 

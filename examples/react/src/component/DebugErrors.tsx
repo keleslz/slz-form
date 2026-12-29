@@ -1,4 +1,4 @@
-import type { EngineError, FieldFailure } from "slz-form";
+import type { EngineError, FieldFailure } from "core-slz-form";
 import { spotField } from "./spotField";
 
 export interface FieldFailures {

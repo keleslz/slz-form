@@ -1,5 +1,5 @@
 ---
-"slz-form": minor
+"core-slz-form": minor
 ---
 
 `Validator<TFields, T>` : un validator lié à la carte des champs, à côté

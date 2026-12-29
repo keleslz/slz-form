@@ -1,6 +1,6 @@
 ---
-"slz-form": patch
-"slz-react-form": patch
+"core-slz-form": patch
+"react-slz-form": patch
 ---
 
 Les métadonnées et les liens des packages suivent le renommage du dépôt.

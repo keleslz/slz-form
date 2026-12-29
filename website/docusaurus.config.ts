@@ -141,20 +141,20 @@ const config: Config = {
             "docusaurus-plugin-typedoc",
             {
                 ...typedocCommon,
-                id: "slz-form",
+                id: "core-slz-form",
                 entryPoints: ["../packages/form/src/index.ts"],
                 tsconfig: "../packages/form/tsconfig.json",
-                out: "docs/reference/slz-form",
+                out: "docs/reference/core-slz-form",
             },
         ],
         [
             "docusaurus-plugin-typedoc",
             {
                 ...typedocCommon,
-                id: "slz-react-form",
+                id: "react-slz-form",
                 entryPoints: ["../packages/react-form/src/index.ts"],
                 tsconfig: "../packages/react-form/tsconfig.json",
-                out: "docs/reference/slz-react-form",
+                out: "docs/reference/react-slz-form",
             },
         ],
     ],
@@ -187,7 +187,7 @@ const config: Config = {
                     items: [
                         { label: "Getting started", to: "/docs/getting-started/the-problem" },
                         { label: "The model", to: "/docs/model/flags" },
-                        { label: "API reference", to: "/docs/reference/slz-form" },
+                        { label: "API reference", to: "/docs/reference/core-slz-form" },
                     ],
                 },
                 {

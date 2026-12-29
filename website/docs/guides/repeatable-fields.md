@@ -12,7 +12,7 @@ in the field map, and driven with `form.array(name)`. Rows are **identified,
 never indexed**: adding, moving or removing a row renames nothing.
 
 ```ts
-import { FormController, type FieldArray } from "slz-form";
+import { FormController, type FieldArray } from "core-slz-form";
 
 type InvoiceFields = {
     customer: string;
@@ -58,7 +58,7 @@ design are in [A row is a form](../model/a-row-is-a-form.md).
 of the **parent** form — here a `total` field — that watches the list:
 
 ```ts
-import { FormController, IValidator, type FieldArray, type ValidationContext, type ValidationReport } from "slz-form";
+import { FormController, IValidator, type FieldArray, type ValidationContext, type ValidationReport } from "core-slz-form";
 
 type Allocation = {
     parts: FieldArray<{ share: number }>;

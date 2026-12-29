@@ -1,4 +1,4 @@
-import { Behavior, type BehaviorContext, type BehaviorState, type IBehavior } from "slz-form";
+import { Behavior, type BehaviorContext, type BehaviorState, type IBehavior } from "core-slz-form";
 import { nextOrderNumber } from "@/api";
 import type { VehicleOrderFields } from "../fields";
 

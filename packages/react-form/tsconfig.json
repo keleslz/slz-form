@@ -4,7 +4,7 @@
     "lib": ["ES2023", "DOM"],
     "jsx": "react-jsx",
     "paths": {
-      "slz-form": ["../form/src/index.ts"]
+      "core-slz-form": ["../form/src/index.ts"]
     }
   },
   "include": ["src", "test", "vitest.config.ts"]

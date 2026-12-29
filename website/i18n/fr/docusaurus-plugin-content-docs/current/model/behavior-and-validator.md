@@ -89,7 +89,7 @@ Un hook renvoie les flags que le behavior veut sur le champ — un
 état, ou rien (« pas de changement »).
 
 ```ts
-import type { IBehavior } from "slz-form";
+import type { IBehavior } from "core-slz-form";
 
 const lockedWhileEmpty: IBehavior<string> = {
     onMount: (ctx) => (ctx.getValue() ? ctx.state.unlock() : ctx.state.lock()),
@@ -163,7 +163,7 @@ de nom de champ — le `prefill({ field, fetch })` typé de `behaviorsFor` est l
 à un seul champ :
 
 ```ts
-import { prefill } from "slz-form";
+import { prefill } from "core-slz-form";
 
 const prefillFromProfile = prefill(fetchProfileDefault);
 

@@ -13,7 +13,7 @@ No framework is needed: this code runs as is in a browser, under Node, Deno or
 Bun.
 
 ```ts
-import { FormController, IValidator, type ValidationReport } from "slz-form";
+import { FormController, IValidator, type ValidationReport } from "core-slz-form";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -65,8 +65,8 @@ from it, so they are typed by the field map:
 
 ```ts
 // src/form/car-configuration-form.ts
-import { behaviorsFor, FormController } from "slz-form";
-import { hooksFor } from "slz-react-form";
+import { behaviorsFor, FormController } from "core-slz-form";
+import { hooksFor } from "react-slz-form";
 
 export type CarFields = {
     brand: string;
@@ -150,7 +150,7 @@ A few options worth knowing:
 
 `prefill` and `lookup` leave the value unchanged if `fetch` fails, and record
 nothing: if you need to know, catch inside your `fetch`. The exact signatures
-are in the [API reference](/docs/reference/slz-form).
+are in the [API reference](/docs/reference/core-slz-form).
 
 Some of them also exist as plain functions, with their own signatures and no
 typing by the map: `lookup(fetcher, params)`, `loadOptions(fetcher, params)`,

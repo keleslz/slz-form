@@ -1,6 +1,6 @@
 ---
-"slz-form": minor
-"slz-react-form": minor
+"core-slz-form": minor
+"react-slz-form": minor
 ---
 
 Rendre les comportements extensibles par behavior et validator.

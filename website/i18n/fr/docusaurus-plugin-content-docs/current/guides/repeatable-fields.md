@@ -13,7 +13,7 @@ Les lignes sont **identifiées, jamais indexées** : ajouter, déplacer ou retir
 une ligne ne renomme rien.
 
 ```ts
-import { FormController, type FieldArray } from "slz-form";
+import { FormController, type FieldArray } from "core-slz-form";
 
 type InvoiceFields = {
     customer: string;
@@ -61,7 +61,7 @@ sur un champ du formulaire **parent** — ici un champ `total` — qui observe l
 liste :
 
 ```ts
-import { FormController, IValidator, type FieldArray, type ValidationContext, type ValidationReport } from "slz-form";
+import { FormController, IValidator, type FieldArray, type ValidationContext, type ValidationReport } from "core-slz-form";
 
 type Allocation = {
     parts: FieldArray<{ share: number }>;

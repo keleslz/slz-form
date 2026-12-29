@@ -7,7 +7,7 @@ description: Piloter le moteur depuis du JavaScript simple — lire un snapshot,
 
 # Sans framework
 
-Le cœur, `slz-form`, ne contient aucun framework. L'adapter React n'est qu'une
+Le cœur, `core-slz-form`, ne contient aucun framework. L'adapter React n'est qu'une
 fine couche au-dessus de trois choses que tout champ et tout formulaire exposent
 déjà, et vous pouvez les utiliser directement — depuis du DOM sans framework, un
 web component ou un autre framework.
@@ -24,7 +24,7 @@ Un formulaire d'inscription à une newsletter en TypeScript et DOM simples — u
 champ email et un bouton :
 
 ```ts
-import { FormController, IValidator, type ValidationReport } from "slz-form";
+import { FormController, IValidator, type ValidationReport } from "core-slz-form";
 
 class EmailValidator extends IValidator<string> {
     protected validate(value: string, report: ValidationReport): void {
@@ -173,7 +173,7 @@ Une [liste répétable](repeatable-fields.md) utilise les trois mêmes gestes.
 les changent ; `listen` / `getSnapshot` suivent ces changements :
 
 ```ts
-import { FormController, type FieldArray } from "slz-form";
+import { FormController, type FieldArray } from "core-slz-form";
 
 const invoiceForm = new FormController<{ lines: FieldArray<{ label: string; qty: number }> }>({ name: "invoice" });
 const lines = invoiceForm.array("lines");
@@ -198,5 +198,5 @@ Un adapter pour Angular, Vue ou n'importe quoi d'autre se résume à quatre
 étapes : créer le champ à la création du composant, appeler `mount()` /
 `unmount()` avec le cycle de vie du composant, brancher `listen` / `getSnapshot`
 sur la réactivité du framework, et appeler `change` / `blur` / `focus` depuis les
-événements de la saisie. L'adapter React, `slz-react-form`, en est un exemple
+événements de la saisie. L'adapter React, `react-slz-form`, en est un exemple
 fonctionnel en quelques centaines de lignes.

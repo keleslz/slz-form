@@ -1,6 +1,6 @@
 ---
-"slz-form": minor
-"slz-react-form": minor
+"core-slz-form": minor
+"react-slz-form": minor
 ---
 
 Un canal de **failures** sur le champ, à côté des constats : ce qui a cassé
@@ -20,5 +20,5 @@ autour de lui sans que sa valeur soit fausse.
   et au démontage.
 - `failed` devient un mot réservé du moteur : un `mark("failed")` d'application
   est refusé, comme pour tout flag du contrôleur.
-- `slz-react-form` : `useField()` rend `failures`, `useForm()` rend `failures`
+- `react-slz-form` : `useField()` rend `failures`, `useForm()` rend `failures`
   et le flag `failed`.

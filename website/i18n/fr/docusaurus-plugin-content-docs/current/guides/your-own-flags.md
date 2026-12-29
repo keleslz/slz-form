@@ -13,7 +13,7 @@ métier en cours —, un behavior publie votre propre mot, et la vue le lit avec
 `hasFlag`. Le moteur transporte le mot sans avoir à le connaître.
 
 ```ts
-import type { IBehavior } from "slz-form";
+import type { IBehavior } from "core-slz-form";
 
 const skeletonUntilLoaded: IBehavior<string> = {
     onMount: async (ctx) => {

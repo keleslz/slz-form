@@ -8,6 +8,6 @@ export default defineConfig({
     sourcemap: true,
     treeshake: true,
     // Never bundled in: the app must resolve a single copy of each (see README).
-    external: ["react", "slz-form"],
+    external: ["react", "core-slz-form"],
     tsconfig: "tsconfig.build.json",
 });

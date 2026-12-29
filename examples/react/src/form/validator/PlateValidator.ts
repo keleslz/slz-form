@@ -1,4 +1,4 @@
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 
 /** Sept lettres ou chiffres, sur la forme stockée : la vue compacte à la saisie et formate à l'affichage (B60). */
 export class PlateValidator extends IValidator<string> {

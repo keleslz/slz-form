@@ -1,12 +1,12 @@
-# slz-vue-form — à implémenter
+# vue-slz-form — à implémenter
 
-Adapter Vue de [`slz-form`](../form). Pas encore écrit : ce dossier tient la
+Adapter Vue de [`core-slz-form`](../form). Pas encore écrit : ce dossier tient la
 place et décrit le contrat.
 
 ## Ce que l'adapter doit fournir
 
 Strictement le pont Vue ↔ core, **aucune logique métier** — elle vit dans
-`slz-form` et n'est jamais réécrite par un adapter.
+`core-slz-form` et n'est jamais réécrite par un adapter.
 
 | Équivalent React | Forme Vue attendue |
 |---|---|
@@ -34,5 +34,5 @@ contrôleur. **Aucun booléen d'état** (invariant 32) : un adapter qui rajoute 
 `shallowRef` plutôt que `ref` : le snapshot est déjà immuable et stable par
 référence, une réactivité profonde le recopierait inutilement.
 
-`slz-form` et `vue` devront être des **peerDependencies** (voir le README de
-`slz-react-form` pour la raison précise côté `slz-form`).
+`core-slz-form` et `vue` devront être des **peerDependencies** (voir le README de
+`react-slz-form` pour la raison précise côté `core-slz-form`).

@@ -12,8 +12,8 @@ const source = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 export default defineConfig({
     resolve: {
         alias: {
-            "slz-react-form": source("../../packages/react-form/src/index.ts"),
-            "slz-form": source("../../packages/form/src/index.ts"),
+            "react-slz-form": source("../../packages/react-form/src/index.ts"),
+            "core-slz-form": source("../../packages/form/src/index.ts"),
         },
         tsconfigPaths: true,
     },
