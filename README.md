@@ -82,8 +82,11 @@ A minimal form, React flavour. [Get started](https://keleslz.github.io/slz-form/
 import { behaviorsFor, FormController, FormRegister, IValidator, type ValidationReport } from "core-slz-form";
 import { hooksForRegister } from "react-slz-form";
 
+// The shape: what each field holds, and which forms the app has.
 export type AddressFields = { country: string; postcode: string };
 type Forms = { address: AddressFields };
+
+// The form and the register, then the typed hooks derived from them.
 export const addressForm = new FormController<AddressFields>({ name: "address" });
 export const register = new FormRegister({ values: [addressForm] });
 export const { formOf, useFieldOf } = hooksForRegister<Forms>(register);
@@ -104,14 +107,29 @@ export const lockWithoutCountry = lockUntilValid({ watch: ["country"] });
 // src/TextField.tsx: the view, written once per kind of field. It reads flags and forwards input.
 import type { UseFieldParams } from "react-slz-form";
 import { useFieldOf, type AddressFields } from "./form/register";
-type Props = { form: "address"; name: keyof AddressFields; label: string } & Pick<UseFieldParams, "required" | "validator" | "behaviors">;
+
+type Props = { form: "address"; name: keyof AddressFields; label: string }
+    & Pick<UseFieldParams, "required" | "validator" | "behaviors">;
+
 export function TextField({ form, name, label, required, validator, behaviors }: Props) {
+    // Subscribe to this field only: the engine declares it on first render.
     const field = useFieldOf(form, { name, required, validator, behaviors });
+
+    // Read the flags the engine decided.
     if (field.hasFlag("invisible")) return null;
+    const disabled = field.hasAny("locked", "readonly");
+
+    // Forward the user's gestures, display what the engine says.
     return (
-        <label>{label}
-            <input value={field.value ?? ""} disabled={field.hasAny("locked", "readonly")}
-                onChange={(event) => field.onChange(event.target.value)} onFocus={field.onFocus} onBlur={field.onBlur} />
+        <label>
+            {label}
+            <input
+                value={field.value ?? ""}
+                disabled={disabled}
+                onChange={(event) => field.onChange(event.target.value)}
+                onFocus={field.onFocus}
+                onBlur={field.onBlur}
+            />
             {field.hasFlag("error") && <small>{field.error}</small>}
         </label>
     );
@@ -120,8 +138,15 @@ export function TextField({ form, name, label, required, validator, behaviors }:
 
 ```tsx
 <TextField form="address" name="country" label="Country" required />
-<TextField form="address" name="postcode" label="Postcode" required
-    validator={new PostcodeValidator()} behaviors={[lockWithoutCountry]} />
+
+<TextField
+    form="address"
+    name="postcode"
+    label="Postcode"
+    required
+    validator={new PostcodeValidator()}
+    behaviors={[lockWithoutCountry]}
+/>
 ```
 
 ## One field, three blocks
