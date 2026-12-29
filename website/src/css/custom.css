@@ -22,6 +22,17 @@
     --slz-inline-code-bg: #f1f5f9;
     --slz-accent-soft: rgba(14, 165, 233, 0.1);
     --slz-veil: rgba(15, 23, 42, 0.55);
+    --slz-window-shadow: 0 24px 60px -24px rgba(15, 23, 42, 0.45);
+
+    /* Code stays on a dark background in both modes: these colours hold in
+       the dark theme too, so it does not repeat them. */
+    --slz-code-text: #e2e8f0;
+    --slz-code-rule: rgba(148, 163, 184, 0.16);
+    --slz-code-dim: #94a3b8;
+    --slz-code-comment: #7c8aa0;
+    --slz-code-keyword: #c4b5fd;
+    --slz-code-fn: #7dd3fc;
+    --slz-code-string: #86efac;
 
     /* Les flags du moteur, dans les couleurs de la démo. */
     --slz-flag-valid: #16a34a;
@@ -107,6 +118,7 @@ html[data-theme="dark"] {
     --slz-inline-code-bg: #1e293b;
     --slz-accent-soft: rgba(56, 189, 248, 0.12);
     --slz-veil: rgba(0, 0, 0, 0.7);
+    --slz-window-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
 
     --slz-flag-valid: #4ade80;
     --slz-flag-error: #f87171;

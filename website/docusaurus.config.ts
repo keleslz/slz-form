@@ -1,6 +1,7 @@
 import type * as Preset from "@docusaurus/preset-classic";
 import type { Config } from "@docusaurus/types";
 import { themes as prismThemes } from "prism-react-renderer";
+import path from "node:path";
 
 /**
  * Options communes aux deux instances de `docusaurus-plugin-typedoc`.
@@ -123,6 +124,27 @@ const config: Config = {
     ],
 
     plugins: [
+        // La page d'accueil consomme les paquets du workspace (`file:../packages/*`),
+        // et l'adaptateur résout `react` et `core-slz-form` depuis la racine du
+        // dépôt. Une seule copie de chacun : deux React cassent les hooks, deux
+        // cœurs cassent le test `instanceof BehaviorState` du moteur.
+        function dedupeWorkspacePackages() {
+            return {
+                name: "slz-dedupe-workspace-packages",
+                configureWebpack() {
+                    const own = (name: string) => path.resolve(process.cwd(), "node_modules", name);
+                    return {
+                        resolve: {
+                            alias: {
+                                react: own("react"),
+                                "react-dom": own("react-dom"),
+                                "core-slz-form": own("core-slz-form"),
+                            },
+                        },
+                    };
+                },
+            };
+        },
         // `docs/MODEL.md` reste où il est : neuf endroits le désignent par ce
         // chemin, dont la règle dure 8 du skill de conception, et le code cite
         // ses invariants par numéro. Le site le lit **en place** — une source,

@@ -1,60 +1,297 @@
 {
+  "home.title": {
+    "message": "Des formulaires qui grandissent"
+  },
   "home.tagline": {
     "message": "Un moteur de formulaires piloté par des flags, indépendant du framework"
   },
-  "home.title": {
-    "message": "Un moteur de formulaires piloté par des flags"
+  "home.hero.title": {
+    "message": "Des formulaires qui grandissent sans nœud au cerveau."
   },
-  "home.actions.problem": {
-    "message": "Le problème qu'il résout"
+  "home.hero.lead": {
+    "message": "Le moteur pour les {big} et petits formulaires."
   },
-  "home.actions.firstForm": {
-    "message": "Premier formulaire"
+  "home.hero.lead.big": {
+    "message": "grands"
   },
-  "home.view.title": {
-    "message": "Le composant ne décide de rien"
+  "home.hero.start": {
+    "message": "Commencer"
   },
-  "home.view.reads": {
-    "message": "Il lit et se rend. Ce qu'un champ {is} se lit en flags ; ce qu'il {holds} se lit en données. Deux fonctions : {hasFlag} est le ET, {hasAny} le OU."
+  "home.hero.api": {
+    "message": "Documentation de l'API"
   },
-  "home.view.reads.is": {
-    "message": "est"
+  "home.demo.label": {
+    "message": "Un formulaire qui grandit, jour après jour"
   },
-  "home.view.reads.holds": {
-    "message": "contient"
+  "home.demo.tabs": {
+    "message": "Vue"
   },
-  "home.view.removes": {
-    "message": "C'est ce qui supprime le {disabled} recomposé à la main dans chaque champ."
+  "home.demo.tab.api": {
+    "message": "API"
   },
-  "home.arguments.impossible.title": {
-    "message": "Les états impossibles ne sont pas représentables"
+  "home.demo.tab.rendered": {
+    "message": "Rendu"
   },
-  "home.arguments.impossible.body": {
-    "message": "{pristine} et {error} s'excluent, comme {idle} et {loading}. Une union plate les laisserait coexister ; deux natures de flags les en empêchent."
+  "home.demo.requests": {
+    "message": "Demandes du product manager"
   },
-  "home.arguments.authority.title": {
-    "message": "La validité a une autorité unique"
+  "home.demo.day": {
+    "message": "Jour {day}"
   },
-  "home.arguments.authority.body": {
-    "message": "Seul le Validator la produit. Aucun behavior ne peut le contredire, donc il n'y a jamais d'arbitrage entre deux sources qui ne sont pas d'accord."
+  "home.demo.quote": {
+    "message": "« {brief} »"
   },
-  "home.arguments.renders.title": {
-    "message": "Un champ qui change ne re-rend pas les autres"
+  "home.demo.player.label": {
+    "message": "Lecteur"
   },
-  "home.arguments.renders.body": {
-    "message": "Chaque champ a son abonnement et un snapshot stable par référence. S'abonner au formulaire entier est un choix explicite, pas le défaut."
+  "home.demo.player.prev": {
+    "message": "Jour précédent"
   },
-  "home.arguments.types.title": {
-    "message": "Rien de faux ne compile"
+  "home.demo.player.pause": {
+    "message": "Pause"
   },
-  "home.arguments.types.body": {
-    "message": "Le formulaire déclare ce que vaut chaque champ ; behaviors et hooks en dérivent. Un nom fautif ou un mauvais type est une erreur de compilation — et aucun {as} côté consommateur."
+  "home.demo.player.play": {
+    "message": "Lecture"
   },
-  "home.note.label": {
-    "message": "Pré-publication."
+  "home.demo.player.next": {
+    "message": "Jour suivant"
   },
-  "home.note.body": {
-    "message": "Les packages sont construits et prêts, rien n'est encore sur npm, et l'API peut encore bouger."
+  "home.demo.player.position": {
+    "message": "Position dans le temps"
+  },
+  "home.demo.player.pos": {
+    "message": "jour {day} / {count}"
+  },
+  "home.demo.player.tick": {
+    "message": "J{day}"
+  },
+  "home.demo.postcode.hint.fr": {
+    "message": "5 chiffres en France"
+  },
+  "home.demo.postcode.hint.be": {
+    "message": "4 chiffres en Belgique"
+  },
+  "home.demo.postcode.hint.ch": {
+    "message": "4 chiffres en Suisse"
+  },
+  "home.demo.postcode.hint.chStrict": {
+    "message": "4 chiffres en Suisse, sans 0 devant"
+  },
+  "home.demo.role.admin": {
+    "message": "admin"
+  },
+  "home.demo.role.sales": {
+    "message": "commercial"
+  },
+  "home.demo.country.FR": {
+    "message": "France"
+  },
+  "home.demo.country.BE": {
+    "message": "Belgique"
+  },
+  "home.demo.country.CH": {
+    "message": "Suisse"
+  },
+  "home.demo.country.AE": {
+    "message": "Émirats arabes unis"
+  },
+  "home.demo.required.country": {
+    "message": "Le pays est requis"
+  },
+  "home.demo.required.postcode": {
+    "message": "Le code postal est requis"
+  },
+  "home.demo.required.city": {
+    "message": "La ville est requise"
+  },
+  "home.demo.complement.tooLong": {
+    "message": "60 caractères maximum"
+  },
+  "home.demo.postcode.invalid": {
+    "message": "Format invalide"
+  },
+  "home.demo.field.country": {
+    "message": "Pays"
+  },
+  "home.demo.field.postcode": {
+    "message": "Code postal"
+  },
+  "home.demo.field.city": {
+    "message": "Ville"
+  },
+  "home.demo.field.complement": {
+    "message": "Complément"
+  },
+  "home.demo.field.hidden": {
+    "message": "masqué : hors validité, toujours dans le payload"
+  },
+  "home.demo.placeholder.pickCountry": {
+    "message": "choisissez un pays"
+  },
+  "home.demo.placeholder.searching": {
+    "message": "recherche…"
+  },
+  "home.demo.placeholder.cities": {
+    "message": "{count} villes proposées"
+  },
+  "home.demo.placeholder.writeCity": {
+    "message": "écrivez la ville"
+  },
+  "home.demo.placeholder.postcode": {
+    "message": "{hint}, ex. {example}"
+  },
+  "home.demo.context.signedIn": {
+    "message": "Connecté"
+  },
+  "home.demo.context.mode": {
+    "message": "Mode"
+  },
+  "home.demo.context.create": {
+    "message": "création"
+  },
+  "home.demo.context.edit": {
+    "message": "édition"
+  },
+  "home.demo.context.note": {
+    "message": "aucune règle ne les lit encore"
+  },
+  "home.demo.submit.save": {
+    "message": "Enregistrer"
+  },
+  "home.demo.submit.checking": {
+    "message": "Vérification…"
+  },
+  "home.demo.submit.whyChecking": {
+    "message": "submit() vérifie le formulaire."
+  },
+  "home.demo.submit.whyBlocked.several": {
+    "message": "Pas soumettable : {fields} bloquent."
+  },
+  "home.demo.submit.whyBlocked.one": {
+    "message": "Pas soumettable : {fields} bloque."
+  },
+  "home.demo.submit.whyAccepted": {
+    "message": "Accepté : submit() a rendu true."
+  },
+  "home.demo.submit.whyLoading": {
+    "message": "Soumettable : submit() attendra la fin du chargement."
+  },
+  "home.demo.submit.whyReady": {
+    "message": "Soumettable."
+  },
+  "home.impl.title": {
+    "message": "Des champs constitués de 3 blocs : {view}, {validator} et {behavior}"
+  },
+  "home.impl.block.behavior": {
+    "message": "Behavior"
+  },
+  "home.impl.block.validator": {
+    "message": "Validator"
+  },
+  "home.impl.block.view": {
+    "message": "Vue"
+  },
+  "home.impl.frameworks": {
+    "message": "Framework"
+  },
+  "home.impl.blocks": {
+    "message": "Bloc"
+  },
+  "home.impl.files": {
+    "message": "Fichier"
+  },
+  "home.impl.soon": {
+    "message": "à venir"
+  },
+  "home.impl.install": {
+    "message": "Installation"
+  },
+  "home.impl.copy": {
+    "message": "Copier"
+  },
+  "home.impl.copied": {
+    "message": "Copié"
+  },
+  "home.impl.note.shared": {
+    "message": "{source}, commun à tous les frameworks"
+  },
+  "home.impl.note.component": {
+    "message": "le composant, écrit une fois"
+  },
+  "home.impl.note.call": {
+    "message": "l'appel, un par champ"
+  },
+  "home.impl.validator.simple": {
+    "message": "Simple"
+  },
+  "home.impl.validator.country": {
+    "message": "Selon le pays"
+  },
+  "home.impl.validator.async": {
+    "message": "Asynchrone"
+  },
+  "home.impl.validator.library": {
+    "message": "Avec une lib tierce"
+  },
+  "home.demo.day.1.brief": {
+    "message": "Il me faut le pays du client."
+  },
+  "home.demo.day.2.brief": {
+    "message": "Le pays est obligatoire."
+  },
+  "home.demo.day.3.brief": {
+    "message": "Ajoutez le code postal, obligatoire."
+  },
+  "home.demo.day.4.brief": {
+    "message": "Les gens tapent le code postal avant de choisir le pays. Bloquez-le tant qu'il n'y a pas de pays."
+  },
+  "home.demo.day.5.brief": {
+    "message": "On a reçu « 7500 » pour Paris. Le format doit suivre le pays."
+  },
+  "home.demo.day.6.brief": {
+    "message": "Quand le pays change, on repart à zéro sur le code postal."
+  },
+  "home.demo.day.7.brief": {
+    "message": "Ajoutez la ville, obligatoire."
+  },
+  "home.demo.day.8.brief": {
+    "message": "Proposez la ville à partir du code postal."
+  },
+  "home.demo.day.9.brief": {
+    "message": "S'il n'y a qu'une ville possible, remplissez-la."
+  },
+  "home.demo.day.10.brief": {
+    "message": "« Format invalide », ça n'aide personne. Dites combien de chiffres on attend."
+  },
+  "home.demo.day.11.brief": {
+    "message": "On ouvre les Émirats. Là-bas, pas de code postal : masquez-le."
+  },
+  "home.demo.day.12.brief": {
+    "message": "Les commerciaux ne doivent pas changer le pays d'une adresse existante."
+  },
+  "home.demo.day.13.brief": {
+    "message": "Le code postal non plus, en édition."
+  },
+  "home.demo.day.14.brief": {
+    "message": "Le code postal grisé, les gens croient à un bug. Masquez-le tant qu'il n'y a pas de pays."
+  },
+  "home.demo.day.15.brief": {
+    "message": "Ajoutez un complément d'adresse, facultatif."
+  },
+  "home.demo.day.16.brief": {
+    "message": "Le complément doit tenir sur 60 caractères maximum."
+  },
+  "home.demo.day.17.brief": {
+    "message": "En Suisse, un code postal ne commence jamais par 0."
+  },
+  "home.demo.day.18.brief": {
+    "message": "Quand le pays change, videz aussi la ville."
+  },
+  "home.demo.day.19.brief": {
+    "message": "Le complément, c'est pour les admins seulement."
+  },
+  "home.demo.day.20.brief": {
+    "message": "Et c'est reparti pour un tour 🔄"
   },
   "theme.SearchBar.label": {
     "message": "Rechercher"

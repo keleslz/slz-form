@@ -1,0 +1,263 @@
+.section { margin-top: 5rem; }
+
+.statement {
+    max-width: 44rem;
+    margin-bottom: 2.5rem;
+}
+
+.statement h2 {
+    margin-bottom: 1rem;
+    font-size: 2rem;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+}
+
+.chip {
+    display: inline-block;
+    padding: 0.02em 0.5em 0.06em;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--chip) 14%, transparent);
+    color: var(--chip);
+    font-size: 0.88em;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.chipView { --chip: var(--ifm-color-primary); }
+.chipValidator { --chip: var(--slz-flag-valid); }
+.chipBehavior { --chip: var(--slz-flag-error); }
+
+/* ── the install command ─────────────────────────────────────────────── */
+.install {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.6rem 0.6rem 0.6rem 1.1rem;
+    border: 1px solid var(--slz-code-border);
+    border-radius: 12px;
+    background: var(--slz-code-bg);
+    color: var(--slz-code-text);
+}
+
+.installCmd {
+    padding: 0;
+    overflow-x: auto;
+    background: none;
+    color: inherit;
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 0.95rem;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.installCmd::before {
+    content: "$ ";
+    color: var(--slz-code-dim);
+}
+
+.installCopy {
+    flex: none;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--slz-code-rule);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--slz-code-text);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.installCopy:hover { background: rgba(255, 255, 255, 0.12); }
+.installDone { color: var(--slz-code-string); }
+
+/* ── the card ────────────────────────────────────────────────────────── */
+.card {
+    overflow: hidden;
+    border: 1px solid var(--slz-border);
+    border-radius: 16px;
+    background: var(--slz-surface);
+    box-shadow: var(--slz-window-shadow);
+}
+
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.6rem 1.25rem;
+    border-bottom: 1px solid var(--slz-border);
+    background: var(--slz-bg);
+}
+
+.lights {
+    display: flex;
+    gap: 8px;
+}
+
+.light {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+}
+
+.close { background: #ff5f57; }
+.reduce { background: #febc2e; }
+.expand { background: #28c840; }
+
+.frameworks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.fw {
+    padding: 0.35rem 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--slz-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.fw:hover:not(:disabled) { color: var(--slz-heading); }
+
+.fwOn {
+    background: var(--slz-accent-soft);
+    color: var(--ifm-color-primary);
+}
+
+.fw:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.soon {
+    margin-left: 0.25rem;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--slz-border);
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 500;
+}
+
+.blocks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.75rem 1.25rem 0;
+}
+
+.block {
+    padding: 0.4rem 0.75rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--slz-muted);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.block:hover { color: var(--slz-heading); }
+
+.blockOn {
+    border-bottom-color: var(--ifm-color-primary);
+    color: var(--ifm-color-primary);
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 1.25rem 1.5rem;
+}
+
+.files {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.35rem 0.6rem 0;
+    border-bottom: 1px solid var(--slz-code-rule);
+    border-radius: 10px 10px 0 0;
+    background: var(--slz-code-bg);
+    box-shadow: 0 0 0 1px var(--slz-code-border);
+}
+
+.tabs {
+    display: flex;
+    gap: 0.25rem;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.file {
+    flex: none;
+    padding: 0.4rem 0.6rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--slz-code-dim);
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.file:hover { color: var(--slz-code-text); }
+
+.fileOn {
+    border-bottom-color: var(--slz-code-fn);
+    color: var(--slz-code-text);
+}
+
+.note {
+    flex: none;
+    margin-left: auto;
+    padding: 0 0.6rem 0.35rem;
+    font-size: 0.7rem;
+    color: var(--slz-code-dim);
+}
+
+/* The stack keeps one height for every file: switching tabs never moves the page. */
+.stack {
+    min-height: 28rem;
+    border-radius: 0 0 10px 10px;
+    background: var(--slz-code-bg);
+    box-shadow: 0 0 0 1px var(--slz-code-border);
+}
+
+.stack :global(.theme-code-block) {
+    margin: 0;
+    border: 0;
+    border-radius: 0 0 10px 10px;
+}
+
+.stack :global(.theme-code-block) pre code {
+    font-size: 0.78rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 996px) {
+    .section { margin-top: 4rem; }
+
+    .statement h2 { font-size: 1.625rem; }
+}
+
+@media (max-width: 600px) {
+    .note { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fw { transition: none; }
+}

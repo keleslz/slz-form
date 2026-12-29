@@ -16,11 +16,6 @@ l'affinage des types des noms de champ et des valeurs en dépend.
 npm install core-slz-form react-slz-form
 ```
 
-:::warning Pré-publication
-Rien n'est encore sur npm. Les noms `core-slz-form`, `react-slz-form`,
-`angular-slz-form` et `vue-slz-form` sont libres, et l'API peut encore bouger.
-:::
-
 Le moteur seul suffit si vous n'utilisez pas React :
 
 ```bash

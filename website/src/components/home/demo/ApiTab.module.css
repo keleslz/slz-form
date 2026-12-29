@@ -1,0 +1,52 @@
+.code {
+    height: 29.75rem;
+    margin: 0;
+    padding: 1.125rem;
+    overflow: hidden auto;
+    border-radius: 10px;
+    background: var(--slz-code-bg);
+    color: var(--slz-code-text);
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 0.78rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 4;
+}
+
+.line {
+    display: block;
+    margin: 0 -1.125rem;
+    padding: 0 1.125rem;
+    transition: background-color 0.5s ease, opacity 0.4s ease;
+}
+
+.folds { cursor: pointer; }
+.folds:hover { background-color: rgba(148, 163, 184, 0.14); opacity: 1; }
+.folds:focus-visible { outline: 2px solid var(--slz-code-fn); outline-offset: -2px; }
+.folds:hover .t_dots { background: var(--slz-code-fn); color: var(--slz-code-bg); }
+
+.mark_dim { opacity: 0.45; }
+.mark_new { background: rgba(134, 239, 172, 0.12); }
+.mark_del { background: rgba(248, 113, 113, 0.12); text-decoration: line-through; opacity: 0.7; }
+.mark_edit { background: rgba(251, 191, 36, 0.14); }
+
+.t_k { color: var(--slz-code-keyword); }
+.t_f { color: var(--slz-code-fn); }
+.t_s { color: var(--slz-code-string); }
+.t_dots {
+    padding: 0 0.35em;
+    border-radius: 4px;
+    background: rgba(148, 163, 184, 0.28);
+    color: var(--slz-code-text);
+}
+
+@keyframes unfold {
+    from { opacity: 0; transform: translateY(-4px); }
+}
+.enter { animation: unfold 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+    .line { transition: none; }
+    .enter { animation: none; }
+}

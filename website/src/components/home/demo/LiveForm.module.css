@@ -1,0 +1,85 @@
+/* ── the context bar ─────────────────────────────────────────────────── */
+.ctx { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin-bottom: 0.9rem; font-size: 0.75rem; }
+.ctxLabel { font-weight: 600; color: var(--slz-muted); }
+.seg { display: inline-flex; border: 1px solid var(--slz-border); border-radius: 999px; overflow: hidden; }
+.seg button { font: inherit; font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.6rem; border: 0; background: transparent; color: var(--slz-muted); cursor: pointer; }
+.seg .segOn { background: var(--ifm-color-primary); color: #fff; }
+.ctxNote { flex-basis: 100%; font-size: 0.7rem; font-style: italic; color: var(--slz-muted); }
+
+/* ── the fields ──────────────────────────────────────────────────────── */
+.form { display: flex; flex-direction: column; gap: 0.3rem; min-height: 16.5rem; flex: 1; }
+
+@keyframes field-in { from { opacity: 0; transform: translateY(8px); } }
+.field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label flags" "input input" "issue issue";
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--slz-heading);
+    animation: field-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fieldLabel { grid-area: label; display: flex; align-items: center; gap: 0.4rem; }
+.fieldHiddenNote { font-weight: 400; font-style: italic; font-size: 0.72rem; color: var(--slz-muted); }
+.field select, .field input {
+    grid-area: input;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 400;
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid var(--slz-border);
+    background: var(--slz-bg);
+    color: var(--slz-heading);
+}
+.field input:focus, .field select:focus { outline: 2px solid var(--ifm-color-primary); outline-offset: 1px; }
+.fieldInvalid input, .fieldInvalid select { border-color: var(--slz-flag-error); }
+.fieldValid input, .fieldValid select { border-color: var(--slz-flag-valid); }
+.fieldLocked input, .fieldLocked select { background: var(--slz-inline-code-bg); color: var(--slz-muted); cursor: not-allowed; }
+.issue { grid-area: issue; min-height: 1.1em; font-size: 0.8rem; font-weight: 500; font-style: normal; color: var(--slz-flag-error); }
+
+.flags { grid-area: flags; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.3rem; }
+.flag {
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 0.68rem;
+    line-height: 1.2;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--slz-border);
+    color: var(--slz-muted);
+}
+.flag_valid { color: var(--slz-flag-valid); border-color: var(--slz-flag-valid); }
+.flag_error { color: var(--slz-flag-error); border-color: var(--slz-flag-error); }
+.flag_locked { color: var(--slz-flag-locked); border-color: var(--slz-flag-locked); }
+.flag_invisible, .flag_loading, .flag_submitting { color: var(--slz-flag-loading); border-color: var(--slz-flag-loading); }
+
+/* ── the submission ──────────────────────────────────────────────────── */
+.send { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; margin-top: auto; padding-top: 0.8rem; border-top: 1px solid var(--slz-border); }
+.sendState { flex: 1 1 12rem; min-width: 0; }
+.sendState .flags { justify-content: flex-start; min-height: 1.3rem; }
+.why { margin: 0.2rem 0 0; min-height: 1.5em; font-size: 0.78rem; line-height: 1.5; color: var(--slz-muted); }
+.whyError { color: var(--slz-flag-error); }
+.whyValid { color: var(--slz-flag-valid); }
+.submit {
+    flex: none;
+    min-width: 8.5rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.55rem 1.1rem;
+    border-radius: 8px;
+    border: 1px solid var(--slz-flag-valid);
+    background: var(--slz-flag-valid);
+    color: var(--slz-bg);
+    cursor: pointer;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+.submit:disabled { border-color: var(--slz-border); background: var(--slz-inline-code-bg); color: var(--slz-muted); cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+    .field { animation: none; }
+    .submit { transition: none; }
+}
