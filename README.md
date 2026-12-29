@@ -1,517 +1,158 @@
-<div align="center">
-
 # slz-form
 
-**slz-form is a TypeScript-first, framework-agnostic form engine.**
-Declare your fields, behaviors, and validation rules, and let the engine own
-the state, the UI states, and the interactions between fields.
+From the simplest forms to the most complex: a framework-agnostic TypeScript form engine, with a React adapter.
 
-[Documentation](https://keleslz.github.io/slz-form/) ·
-[The model](https://keleslz.github.io/slz-form/conception/MODEL) ·
-[Live demo](./examples/react)
+[Documentation](https://keleslz.github.io/slz-form/docs) · [Get started](https://keleslz.github.io/slz-form/docs/getting-started/first-form) · [Live demo](https://keleslz.github.io/slz-form/) · [API reference](https://keleslz.github.io/slz-form/docs/reference/core-slz-form)
 
-</div>
-
----
-
-A form is rarely hard because of its values. It is hard because of everything
-around them: a field is `disabled` while a request is in flight, another is
-hidden until a checkbox is ticked, an error must show *after* the user leaves
-the field but not on a prefill, a submit button greys out while the form is
-invalid or submitting. In most libraries that logic ends up scattered across the
-view as ad-hoc booleans:
-
-```tsx
-<input disabled={loading || submitting || !brand || readOnly} />
-{showError && touched && <p>{error}</p>}
+**With React alone, react-hook-form, Formik…**
+```mermaid
+flowchart LR
+    I["Input"] -->|"① onChange"| S[("② component<br/>or library state")]
+    S -->|"③"| V{"validation<br/>schema / fn"}
+    V -->|"④"| B["booleans<br/>errors · touched · isDirty · loading…"]
+    B -->|"⑤ disabled = loading #124;#124; submitting #124;#124; !brand<br/>recomposed in every component"| I
+    E["⑥ useEffect / watch<br/>relations between fields"] --> S
+    E -. "⑦ replayed on every render" .-> B
+    style E fill:#fee2e2,stroke:#ef4444
+    style B fill:#fee2e2,stroke:#ef4444
 ```
 
-slz-form moves all of it into the engine. **What a field *is* is read as flags;
-what it *contains* is read as data.** The component decides nothing — it reads a
-state and renders:
+Reading: ① the user types; ② the component or the library stores the value; ③ a schema or a function validates; ④ booleans come out; ⑤ each component recomposes them into `disabled`, `hidden`, `showError`; ⑥ relations between fields live apart, in effects; ⑦ and everything is replayed on every render.
 
-```tsx
-if (field.hasFlag("invisible")) return null;
-
-<input disabled={field.hasFlag("locked")} readOnly={field.hasFlag("readonly")} />
-{field.hasFlag("loading") && <Spinner />}
-{field.hasFlag("error") && <p>{field.error}</p>}
+**With slz-form**
+```mermaid
+flowchart LR
+    I["Input"] -->|"① change · focus · blur"| F["② FieldController"]
+    subgraph Engine["core-slz-form — the engine"]
+        F -->|"③"| VA["Validator<br/>judges the value<br/>single source of validity"]
+        F -->|"④"| BE["Behaviors<br/>react to the fields they watch<br/>lock · hide · load"]
+        VA -->|"⑤"| FL[("flags<br/>valid · error · locked · loading · invisible…")]
+        BE -->|"⑤"| FL
+    end
+    FL -->|"⑥ hasFlag · hasAny · data"| I
+    style Engine fill:#ecfeff,stroke:#0284c7
+    style FL fill:#dcfce7,stroke:#16a34a
 ```
 
-Two functions read every state, at the field and at the form: `hasFlag(...)` is
-the **AND** (all present), `hasAny(...)` is the **OR** (at least one). That is
-the whole read surface — and it is what deletes the `loading || submitting ||
-!brand` soup above. With the React adapter, `useForm()` answers the same two
-functions for the whole form; this button is disabled while the form is
-invalid or being submitted:
+Reading: ① the user types, the component forwards the gesture; ② the field's controller receives it; ③ the validator judges the value, and only it; ④ the behaviors react, to that value and to the fields they watch; ⑤ both set flags; ⑥ the view reads the flags and the data, and redraws. Nothing to recompose, nothing to replay: a relation between fields is declared once, in the engine.
 
-```tsx
-const { hasAny } = useForm();
+<details>
+<summary>Plain-text version</summary>
 
-<button disabled={hasAny("error", "submitting")}>Submit</button>
+```
+  React / RHF / Formik                             slz-form
+  ────────────────────                             ────────
+  ① Input ──onChange──▶ ② state                   ① Input ──change──▶ ② FieldController
+                          │                                               │
+                   ③ schema / validate()               ③ Validator ───────┼─────── ④ Behaviors
+                          │                              (valid?)         │   (lock, hide,
+              ④ errors · touched · loading…                               │    load, prefill)
+                          │                                               ▼
+  ⑤ disabled = loading || submitting || !brand        ⑤ flags: valid · error · locked
+    hidden   = !hasBrand && !isAdmin                             loading · invisible…
+    showError = touched && !!error                                        │
+                          │                                               ▼
+  ⑥ relations between fields: useEffect / watch      ⑥ hasFlag("locked")  hasAny("error", "loading")
+  ⑦ all of it replayed on every render                  the view reads, and that is all
 ```
 
-## Table of contents
+</details>
 
-- [Installation](#installation)
-- [Requirements](#requirements)
-- [Basic usage](#basic-usage)
-- [The model: flags, and two functions](#the-model-flags-and-two-functions)
-- [Reading state](#reading-state)
-- [Behaviors — reacting](#behaviors--reacting)
-- [Validators — judging](#validators--judging)
-- [Cross-field dependencies](#cross-field-dependencies)
-- [Repeatable fields](#repeatable-fields)
-- [Submission](#submission)
-- [Engine errors](#engine-errors)
-- [React](#react)
-- [Any framework, or none](#any-framework-or-none)
-- [How it compares](#how-it-compares)
-- [What it is not](#what-it-is-not)
-- [Ecosystem](#ecosystem)
-- [License](#license)
+What you write: rules and reactions, once. What you read: flags. What you no longer do: recompose `disabled`, `hidden` and `showError` in every component.
 
-## Installation
+## What the engine brings
+
+- **A single source of validity.** The validator judges the value; nothing else decides whether a field is valid.
+- **Relations between fields are declared, not wired in the view.** A behavior watches other fields and locks, hides, loads or prefills; no `useEffect` to keep in sync.
+- **The same code for every framework.** Rules and reactions live in the engine and serve React, plain DOM, and the adapters to come.
+
+## Install
 
 ```bash
-npm install core-slz-form       # the framework-agnostic engine
-npm install react-slz-form      # the React adapter (optional)
+npm install core-slz-form                  # the engine, alone
+npm install core-slz-form react-slz-form   # with the React adapter
 ```
 
-`core-slz-form` has **zero runtime dependencies**. `react-slz-form` declares `react`
-and `core-slz-form` as peers: your app must resolve a single copy of each.
+## A form in a few lines
 
-## Requirements
-
-- **TypeScript with `strict: true`.** The narrowing is the point: a field name
-  is constrained to your field map, its value is inferred, and a typo does not
-  compile. Without `strict`, those guarantees quietly weaken.
-- No bundler or framework requirement for the core. Any JavaScript host works —
-  it only uses `setTimeout`, `AbortController`, and `Date.now`.
-
-## Basic usage
-
-The engine is framework-free. You declare a field map, create fields on it, read
-their state, and gate submission — no React in sight:
+A minimal form, React flavour. [Get started](https://keleslz.github.io/slz-form/docs/getting-started/first-form) walks through a fuller one. First the form, its rule and its reaction, declared once:
 
 ```ts
-import { FormController, IValidator, type ValidationReport } from "core-slz-form";
+// src/form/register.ts
+import { behaviorsFor, FormController, FormRegister, IValidator, type ValidationReport } from "core-slz-form";
+import { hooksForRegister } from "react-slz-form";
 
-type SignupFields = { email: string; password: string };
+export type AddressFields = { country: string; postcode: string };
+type Forms = { address: AddressFields };
+export const addressForm = new FormController<AddressFields>({ name: "address" });
+export const register = new FormRegister({ values: [addressForm] });
+export const { formOf, useFieldOf } = hooksForRegister<Forms>(register);
 
-const form = new FormController<SignupFields>({ name: "signup" });
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-class EmailValidator extends IValidator<string> {
+// The rule: the only source of validity.
+export class PostcodeValidator extends IValidator<string> {
     protected validate(value: string, report: ValidationReport): void {
-        if (!EMAIL.test(value)) report.error("Invalid email address");
+        report.errorIf(!/^\d{5}$/.test(value), "5 digits expected");
     }
 }
 
-const email = form.field("email", { required: true, validator: new EmailValidator() });
-const password = form.field("password", { required: true });
-
-email.mount();
-password.mount();
-
-email.change("ada@example.com");
-password.change("hunter2");
-
-if (await form.submit()) {
-    await fetch("/api/signup", { method: "POST", body: JSON.stringify(form.values()) });
-}
+// The reaction: postcode stays locked until country is valid.
+const { lockUntilValid } = behaviorsFor<AddressFields>();
+export const lockWithoutCountry = lockUntilValid({ watch: ["country"] });
 ```
-
-- `form.field(name, params)` creates the field on the first call and returns
-  the same controller afterwards (`params` are only read the first time).
-- `field.mount()` puts it into the form being filled: only mounted fields count
-  in `form.values()` (the **payload**, what you send) and in the **verdict**
-  (whether the form may be sent).
-- `field.change(v)`, `field.focus()`, `field.blur()` drive it, the way an input
-  would; `field.snapshot` reads it (`.value`, `.errors`, `.hasFlag(...)`).
-- `form.submit()` touches every mounted field, waits for async work, and answers
-  whether the form may be sent — it sends nothing itself.
-
-Everything below is the same engine, seen from different angles.
-
-## The model: flags, and two functions
-
-This is the structural decision the rest follows from. A naive `Set` of state
-booleans lets impossible states coexist — a field both `pristine` **and**
-`error`. slz-form splits flags into **two natures**:
-
-- **exclusive** groups — one value at a time; writing one clears the other;
-- **cumulative** groups — a set where the union wins (a single `lock()` locks),
-  and absence means default.
-
-That is what gives *removing* a flag a precise meaning: you **replace** within an
-exclusive group, you **stop emitting** among the cumulative ones — and the UI
-follows mechanically, with no component touched.
-
-```ts
-field.hasFlag("loading", "invisible")   // AND — all present
-field.hasAny("locked", "readonly")      // OR  — at least one
-```
-
-There are **no derived state booleans** anywhere in the read surface — no
-`isVisible`, no `isLoading`, no `showError`. A need for `isX` never signals a
-missing accessor; it signals a missing flag, or a badly chosen word.
-
-## Reading state
-
-The vocabulary, and who is allowed to emit each flag:
-
-| Flag | Nature | Emitted by | Meaning |
-|---|---|---|---|
-| `pristine` · `valid` · `error` | exclusive | the **Validator**, alone | displayed validity — `pristine` until touched |
-| `idle` · `loading` | exclusive | Behaviors + Validator | work is in flight |
-| `locked` | cumulative | Behaviors + Controller + view | greyed out, not editable |
-| `readonly` | cumulative | Behaviors + view | readable, selectable, not modifiable |
-| `invisible` | cumulative | Behaviors | not rendered — out of validity, still in the payload while mounted |
-| `required` · `touched` · `focused` · `mounted` · `submitting` · `failed` | cumulative | the Controller | interaction, lifecycle, and what broke around the field (`field.failures`) |
-| *your application's* | cumulative | Behaviors — `ctx.state.mark("skeleton")` | your own words |
-
-`locked` and `readonly` are display flags: the engine does not refuse a write on
-a field that carries them — `field.change()` and `field.update({ value })` go
-through, even during `submit()`. Your input must honour them:
-`disabled={field.hasFlag("locked")}`, `readOnly={field.hasFlag("readonly")}`.
-
-The form answers the same two functions with the same words: `valid` · `error`
-(the verdict), `idle` · `submitting` · `submitted`, `loading`, `touched`.
-
-One structural nuance, and the source of most confusion: at the **field**,
-`error` is what you **display** — it stays off until the field is touched, so a
-prefill lights nothing. At the **form**, `error` is what is **true** — a
-prefilled, invalid form does not submit. The verdict of a field taken in
-isolation is `errors.length > 0`.
-
-Your application extends the vocabulary without touching the engine — a behavior
-publishes `mark("skeleton")`, the view reads `hasFlag("skeleton")`, and the
-engine never had to learn the word. The engine's own words are refused on that
-path: `mark("error")` throws.
-
-## Behaviors — reacting
-
-A **behavior** *reacts*. It writes its field's value, publishes options, and
-emits activity (`loading`) and availability (`locked` / `readonly` /
-`invisible`). It never decides validity. Several behaviors can share one field,
-each setting its own flags.
-
-`behaviorsFor<Fields>()` (or `behaviorsFor(form)`) returns a set of ready-made, fully-typed helpers bound to
-your field map — the names below are all narrowed to your fields:
-
-```ts
-import { behaviorsFor, FormController } from "core-slz-form";
-
-type CarFields = { brand: string; otherBrand: string; consent: boolean };
-
-const carForm = new FormController<CarFields>({ name: "car" });
-
-const { prefill, lockWhile, hideWhen } = behaviorsFor(carForm);
-
-const brandPrefill = prefill({ field: "brand", fetch: () => fetchDefaultBrand() });
-
-const lockedUntilConsent = lockWhile({
-    watch: ["consent"],
-    when: ({ consent }) => consent !== true,
-});
-
-const onlyWhenOther = hideWhen({
-    watch: ["brand"],
-    when: ({ brand }) => brand !== "other",
-});
-
-carForm.field("brand", { behaviors: [brandPrefill] });
-carForm.field("otherBrand", { behaviors: [onlyWhenOther, lockedUntilConsent] });
-```
-
-The other helpers — `lookup`, `loadOptions`, `suggest`, `lockUntilValid` — are
-listed in [First form](https://keleslz.github.io/slz-form/docs/getting-started/first-form#the-ready-made-behaviors).
-
-`prefill` fills a field from an API on mount, locked and `loading` meanwhile;
-`lockWhile` and `hideWhen` react to other fields declared in `watch`.
-
-> A field hidden by `hideWhen` is left out of the verdict, but **not** out of
-> the payload: while it is mounted, `form.values()` still contains it. To leave
-> a field out of what you send, unmount it.
-
-When no helper fits, a behavior is just an object — the full lifecycle is
-`onMount` / `onChange` / `onDependencyChanged` / `onBlur` / `onFocus` /
-`onSubmit` / `onUnmount`, each receiving a `ctx`:
-
-```ts
-import type { IBehavior } from "core-slz-form";
-
-const greetOnMount: IBehavior<string> = {
-    onMount: (ctx) => ctx.setValue("hello"),
-};
-```
-
-## Validators — judging
-
-A **validator** *judges*. It is the single authority on validity — no behavior
-can contradict it, so there is never an arbitration between two disagreeing
-sources. You extend `IValidator<T>` and report findings, each carrying a
-severity and an optional `code`:
-
-```ts
-import { IValidator, type ValidationReport } from "core-slz-form";
-
-class UsernameValidator extends IValidator<string> {
-    protected validate(value: string, report: ValidationReport): void {
-        if (value.length < 3) report.error("At least 3 characters");
-        if (value.includes(" ")) report.error("No spaces allowed");
-    }
-}
-```
-
-Validators compose (pass an array — their findings are aggregated) and can be
-wrapped:
-
-```ts
-import { DebouncedValidator } from "core-slz-form";
-
-new DebouncedValidator(new UsernameValidator(), 400);
-```
-
-`DebouncedValidator` delays an expensive rule while the user types;
-`ExternalValidator` carries issues your code received from a server (a 422, for
-instance) and applies them without the value changing.
-Rules do not run on an empty value (that is what `required` is for), unless the
-validator opts in.
-
-A rule that crashes — it throws, or its promise rejects — gives the field a
-blocking `"unverified"` issue. See
-[An interrupted pass](https://keleslz.github.io/slz-form/docs/model/interrupted-pass).
-
-## Cross-field dependencies
-
-A validator or behavior that reads other fields declares them in `watch` — and
-only then is it re-run when they change. Reading an undeclared field with
-`ctx.watched()` throws. The engine catches that error and records it in
-`form.engineErrors` (it can also leave the field with a stale verdict — see
-[Declared dependencies](https://keleslz.github.io/slz-form/docs/guides/dependencies#reading-a-watched-field)),
-so read that buffer while you develop:
-
-```ts
-import { IValidator, type ValidationReport, type ValidationContext } from "core-slz-form";
-
-class ConfirmPasswordValidator extends IValidator<string> {
-    watch = ["password"];
-    protected validate(value: string, report: ValidationReport, ctx: ValidationContext): void {
-        if (value !== ctx.watched("password")?.value) report.error("Passwords do not match");
-    }
-}
-```
-
-Dependencies are wired into a graph that rejects cycles when a field is
-created, so a change propagates through the whole chain — `a → b → c` — and
-never loops. Current limitation: a synchronous chain longer than 50 links is
-cut, and throws out of the `change()` call that started it.
-
-> `ctx.form.field(name)` and `ctx.form.values()` can also read other fields,
-> but they are **not** checked against `watch` and nothing re-runs your code
-> when they change. Use `ctx.watched()` for anything you depend on.
-
-## Repeatable fields
-
-A repeatable list has **no path-based naming**. Each row *is* a full
-`FormController`, identified and never indexed — so removing or moving a row
-renames nothing, and no `watch` ever starts pointing into the void.
-
-```ts
-import { FormController, type FieldArray } from "core-slz-form";
-
-type OrderFields = { lines: FieldArray<{ product: string; qty: number }> };
-
-const form = new FormController<OrderFields>({ name: "order" });
-const lines = form.array("lines");
-
-const first = lines.append();       // a stable row id, never an index
-const second = lines.append();
-const qty = lines.row(first)?.field("qty");
-qty?.mount();
-qty?.change(2);
-lines.move(0, 1);                   // the order changes, the ids do not
-lines.remove(second);
-
-lines.values();                     // [{ qty: 2 }]
-```
-
-## Submission
-
-`form.submit()` is a **gate, not a sender**. It returns `Promise<boolean>`.
-In order, it:
-
-1. touches every mounted field, so an untouched required field now shows its
-   error;
-2. runs the `onSubmit` hooks, and anything waiting on a debounce, now;
-3. waits for async work to finish, within `settleTimeout`;
-4. validates again what changed meanwhile;
-5. returns `true` only if that work finished in time and the form is valid.
-
-Steps 1–2 and 3 each get `settleTimeout`, and each new validation in step 4 gets its own. `form.reset()` during a
-submission releases the fields at once; the submission that was in flight no
-longer changes anything when it settles.
-
-```ts
-if (await form.submit()) {
-    await api.save(form.values());
-    form.reset();
-}
-```
-
-A `false` return means the form is invalid (its errors are now on screen), it
-did not finish its async work in time, or a submission was already running. Keep
-the two reads distinct: `form.snapshot.hasFlag("valid", "idle")` is the passive
-"is it ready right now?" for a disabled button; `await form.submit()` is the
-active "make it ready, then judge." The actual network call is your code, after
-the gate opens — the engine never sends anything.
-
-> After a successful `submit()`, the form stays `submitted` until `reset()` or
-> the next `submit()`: editing a field does not bring it back to `idle`. A
-> button guarded by `!hasFlag("valid", "idle")` therefore stays disabled after
-> the first send unless you reset. If the form stays on screen after sending,
-> guard on `hasFlag("submitting")` instead. Details:
-> [Submit a form](https://keleslz.github.io/slz-form/docs/guides/submit).
-
-## Engine errors
-
-When the **code** of a behavior or a rule *throws* — an async hook rejects, an
-engine guard is violated, a rule crashes — the engine catches it, keeps the form
-working, and records it. It **never logs to the console**: that is the
-consumer's call, not the engine's.
-
-You read those records off the form, when you have a reason to — after a
-rejected submit, in a debug panel, in a test:
-
-```ts
-if (!(await form.submit())) {
-    for (const err of form.engineErrors) {
-        reportToSentry(err);
-    }
-}
-```
-
-Each `EngineError` carries `scope`, `kind` (`"hook-error"` or
-`"guard-violation"`), `field`, `rule` (validator errors only), `error`, and
-`at`.
-
-This is a **pull** surface — an accessor, not a subscription. An engine error is
-a crash the engine already recovered from: a diagnostic record, not a live event
-to handle in real time. The buffer is bounded to the most recent entries and
-cleared by `reset()`.
-
-> This is **not** how you read validation errors. A field that fails its rules
-> is not an engine error — read it with `field.snapshot.errors`,
-> `field.snapshot.issues`, or `field.hasFlag("error")`. `engineErrors` is only
-> for when the code itself throws.
-
-## React
-
-`react-slz-form` is a thin bridge — hooks only, no provider, zero business rules.
-`hooksFor(form)` returns hooks already bound to your field map:
 
 ```tsx
-import { hooksFor } from "react-slz-form";
-
-const { useField, useForm } = hooksFor(form);
-
-function EmailField() {
-    const { value, error, hasFlag, onChange, onBlur } = useField({
-        name: "email",
-        required: true,
-        validator: new EmailValidator(),
-    });
-
+// src/TextField.tsx: the view, written once per kind of field. It reads flags and forwards input.
+import type { UseFieldParams } from "react-slz-form";
+import { useFieldOf, type AddressFields } from "./form/register";
+type Props = { form: "address"; name: keyof AddressFields; label: string } & Pick<UseFieldParams, "required" | "validator" | "behaviors">;
+export function TextField({ form, name, label, required, validator, behaviors }: Props) {
+    const field = useFieldOf(form, { name, required, validator, behaviors });
+    if (field.hasFlag("invisible")) return null;
     return (
-        <label>
-            <input
-                value={value ?? ""}
-                disabled={hasFlag("locked")}
-                onChange={(e) => onChange(e.target.value)}
-                onBlur={onBlur}
-            />
-            {hasFlag("error") && <p>{error}</p>}
+        <label>{label}
+            <input value={field.value ?? ""} disabled={field.hasAny("locked", "readonly")}
+                onChange={(event) => field.onChange(event.target.value)} onFocus={field.onFocus} onBlur={field.onBlur} />
+            {field.hasFlag("error") && <small>{field.error}</small>}
         </label>
     );
 }
-
-function SubmitButton() {
-    const { hasFlag, submit } = useForm();
-    return (
-        <button disabled={hasFlag("submitting")} onClick={() => void submit()}>
-            Submit
-        </button>
-    );
-}
 ```
 
-`useField` subscribes to that one field, `useForm` to the whole form — both via
-`useSyncExternalStore`, so a field that changes never re-renders its neighbors
-unless they asked. Repeatable lists get `useFieldArray`, whose `rows` each carry
-a sub-form.
-
-## Any framework, or none
-
-The core is framework-free; the React adapter is only a wrapper over two methods
-the controllers already expose — `listen` (subscribe) and `getSnapshot` (read).
-In plain JavaScript you make the same three gestures by hand: **read**
-`field.snapshot`, **subscribe** with `field.listen(callback)` — it returns the
-function that unsubscribes —, and **write** with `field.change(value)`. Mount
-the field so it takes part in the form:
-
-```ts
-const render = () => {
-    const s = field.snapshot;
-    input.disabled = s.hasFlag("locked");
-    errorEl.textContent = s.hasFlag("error") ? s.errors[0] ?? "" : "";
-};
-const stopListening = field.listen(render);
-input.addEventListener("input", () => field.change(input.value));
-field.mount();
-render();
+```tsx
+<TextField form="address" name="country" label="Country" required />
+<TextField form="address" name="postcode" label="Postcode" required
+    validator={new PostcodeValidator()} behaviors={[lockWithoutCountry]} />
 ```
 
-When the input goes away, call `stopListening()` and `field.unmount()`.
+## One field, three blocks
 
-A complete example, with the field lifecycle, is in
-[Without a framework](https://keleslz.github.io/slz-form/docs/guides/without-a-framework).
-Angular and Vue adapters will follow the same contract.
+```mermaid
+flowchart TB
+    V["① View<br/>the component, written once<br/>reads flags, forwards input"]
+    VA["② Validator<br/>the business rule<br/>IValidator"]
+    BE["③ Behavior<br/>the reaction to other fields<br/>behaviorsFor · IBehavior"]
+    V --- F((field)) --- VA
+    F --- BE
+```
 
-## How it compares
+Reading: ① the view, written once per kind of field; ② the validator, written once per business rule; ③ the behavior, written once per reaction, or taken from `behaviorsFor`. A field assembles one of each, or several.
 
-Different libraries make different bets. slz-form's bet is a framework-agnostic
-core where UI state is a flag model with a single source of validity.
-
-| | slz-form | react-hook-form | Formik | TanStack Form |
-|---|---|---|---|---|
-| Framework | agnostic core + adapters | React | React | React/Vue/… adapters |
-| UI state | **flags** (`hasFlag`/`hasAny`), no derived booleans | booleans + `formState` | booleans in state | booleans in state |
-| Validity authority | the Validator, **alone** | resolver/schema | validate fn/schema | validators/schema |
-| Cross-field reactions | declared `watch` + behaviors | `watch()` / deps | manual | `listeners` / deps |
-| Repeatable rows | each row is a **sub-form**, id-based | index-based arrays | index-based arrays | index-based arrays |
-| Async/lock/loading | first-class flags | manual | manual | manual |
-
-This is a comparison of philosophies, not a scoreboard — the React libraries are
-excellent at what they do.
+The same split, block by block and for each framework, is on the [implementation card of the home page](https://keleslz.github.io/slz-form/#implementation).
 
 ## What it is not
 
-- **Not a UI kit.** It ships no components, no styling, no labels. It carries
-  `code` and `severity`; where and how to display is entirely the view's call.
-- **Not a schema library.** Validators are code, not a DSL. You can wrap a schema
-  library inside a validator if you want one.
+- **Not a UI kit.** It ships no components, no styling, no labels. Each validation issue carries a `code` and a `severity`; where and how to display it is the view's call.
+- **Not a schema library.** Validators are code, not a DSL. You can wrap a schema library inside a validator if you want one.
 - **Not React-only.** React is the first adapter, not the engine.
 
 ## Ecosystem
 
 | Package | What it is |
 |---|---|
-| [`core-slz-form`](./packages/form) | The framework-agnostic engine. Zero runtime deps. |
-| [`react-slz-form`](./packages/react-form) | The React adapter — hooks, no provider. |
+| [`core-slz-form`](https://keleslz.github.io/slz-form/docs/getting-started/installation) | The framework-agnostic engine. Zero runtime dependencies. |
+| [`react-slz-form`](https://keleslz.github.io/slz-form/docs/react/installation) | The React adapter: a few hooks, no provider, no context. |
 
-Angular and Vue adapters are planned against the same contract.
+Angular and Vue adapters are planned as `angular-slz-form` and `vue-slz-form`.
 
 ## License
 
