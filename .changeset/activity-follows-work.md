@@ -1,5 +1,5 @@
 ---
-"slz-form": patch
+"core-slz-form": patch
 ---
 
 L'activité d'un champ suit le travail réellement en vol.

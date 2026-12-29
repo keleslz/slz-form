@@ -1,5 +1,5 @@
 ---
-"slz-form": minor
+"core-slz-form": minor
 ---
 
 Deux helpers de plus, nus et dans `behaviorsFor` : `clearOn` et `readOnly`.

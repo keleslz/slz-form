@@ -79,7 +79,7 @@ The words below come back on every page.
 | send a form | [Submit a form](guides/submit.md) |
 | use it without React | [Without a framework](guides/without-a-framework.md) |
 | wire up a specific need | [Guides](guides/prefill.md) |
-| the exact signature of a function | [API reference](reference/slz-form/index.md) |
+| the exact signature of a function | [API reference](reference/core-slz-form/index.md) |
 | know **why** it is built this way | [The design notes](/conception/MODEL) |
 
 ## What it is not

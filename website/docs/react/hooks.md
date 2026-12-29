@@ -123,13 +123,13 @@ shows the difference with the same view written with `useState`.
 
 ## The register is a module-level object
 
-There is no provider and no context in `slz-react-form`. The application's
+There is no provider and no context in `react-slz-form`. The application's
 `FormRegister` is declared once, in a module, and app-wide tools import it from
 there — a debug panel listing every form, for instance:
 
 ```ts
 // src/form/register.ts
-import { FormRegister } from "slz-form";
+import { FormRegister } from "core-slz-form";
 
 export const register = new FormRegister({ values: [signupForm, invoiceForm] });
 ```
@@ -152,8 +152,8 @@ the forms map once, next to the register, and bind the helpers to it:
 
 ```ts
 // src/form/register.ts
-import { FormRegister } from "slz-form";
-import { hooksForRegister } from "slz-react-form";
+import { FormRegister } from "core-slz-form";
+import { hooksForRegister } from "react-slz-form";
 
 export type Forms = { address: AddressFields; order: OrderFields };
 
@@ -167,7 +167,7 @@ export const { formOf, useFieldOf } = hooksForRegister<Forms>(register);
 | `useFieldOf(form, params)` | `useField` on the form of that name — `form` is checked against `Forms`, `name` against that form's field map, value and meta follow |
 
 ```tsx
-import type { FieldNameOf } from "slz-form";
+import type { FieldNameOf } from "core-slz-form";
 import { useFieldOf, type Forms } from "./form/register";
 
 export function TextField<F extends keyof Forms>(props: { form: F; name: FieldNameOf<Forms[F]>; label: string }) {

@@ -45,7 +45,7 @@ jobs:
           node-version: 22
           cache: npm
 
-      # TypeDoc lit les **sources** des packages : la résolution de `slz-form`
+      # TypeDoc lit les **sources** des packages : la résolution de `core-slz-form`
       # depuis `react-form` passe par le `node_modules` de la racine, pas par
       # celui du site. Sans cette installation-ci, la référence de l'adapter
       # ne se génère pas.

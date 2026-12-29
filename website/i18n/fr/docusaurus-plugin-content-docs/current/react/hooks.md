@@ -127,14 +127,14 @@ montre l'écart avec la même vue écrite avec `useState`.
 
 ## Le registre est un objet de module {#the-register-is-a-module-level-object}
 
-Il n'y a ni provider ni contexte dans `slz-react-form`. Le `FormRegister` de
+Il n'y a ni provider ni contexte dans `react-slz-form`. Le `FormRegister` de
 l'application est déclaré une fois, dans un module, et les outils transverses
 l'importent de là — un panneau de diagnostic qui liste tous les formulaires, par
 exemple :
 
 ```ts
 // src/form/register.ts
-import { FormRegister } from "slz-form";
+import { FormRegister } from "core-slz-form";
 
 export const register = new FormRegister({ values: [signupForm, invoiceForm] });
 ```
@@ -159,8 +159,8 @@ liez-y les helpers :
 
 ```ts
 // src/form/register.ts
-import { FormRegister } from "slz-form";
-import { hooksForRegister } from "slz-react-form";
+import { FormRegister } from "core-slz-form";
+import { hooksForRegister } from "react-slz-form";
 
 export type Forms = { address: AddressFields; order: OrderFields };
 
@@ -174,7 +174,7 @@ export const { formOf, useFieldOf } = hooksForRegister<Forms>(register);
 | `useFieldOf(form, params)` | `useField` sur le formulaire de ce nom — `form` est vérifié contre `Forms`, `name` contre la map de ce formulaire, la valeur et le meta en découlent |
 
 ```tsx
-import type { FieldNameOf } from "slz-form";
+import type { FieldNameOf } from "core-slz-form";
 import { useFieldOf, type Forms } from "./form/register";
 
 export function TextField<F extends keyof Forms>(props: { form: F; name: FieldNameOf<Forms[F]>; label: string }) {

@@ -1,13 +1,13 @@
-# slz-react-form
+# react-slz-form
 
-Adapter React de [`slz-form`](https://www.npmjs.com/package/slz-form) :
+Adapter React de [`core-slz-form`](https://www.npmjs.com/package/core-slz-form) :
 quelques hooks, ni provider ni contexte. Aucune logique métier — elle vit
 entièrement dans le core.
 
 📖 **[Documentation complète](https://keleslz.github.io/slz-form/fr/docs/react/installation)**
 
 ```bash
-npm install slz-form slz-react-form
+npm install core-slz-form react-slz-form
 ```
 
 ## Utilisation
@@ -17,8 +17,8 @@ l'application importe, puis dérivez-en ses hooks :
 
 ```ts
 // src/form/signup-form.ts
-import { FormController } from "slz-form";
-import { hooksFor } from "slz-react-form";
+import { FormController } from "core-slz-form";
+import { hooksFor } from "react-slz-form";
 
 export type SignupFields = { email: string; postcode: string; city: string };
 
@@ -73,7 +73,7 @@ du moteur**, et un champ qui change ne re-rend pas les autres.
 | Les hooks en détail | [documentation](https://keleslz.github.io/slz-form/fr/docs/react/hooks) |
 | Listes répétables | [documentation](https://keleslz.github.io/slz-form/fr/docs/react/lists) |
 | Le bouton de soumission, et la garde qui lui convient | [documentation](https://keleslz.github.io/slz-form/fr/docs/guides/submit) |
-| Signatures exactes | [référence API](https://keleslz.github.io/slz-form/fr/docs/reference/slz-react-form) |
+| Signatures exactes | [référence API](https://keleslz.github.io/slz-form/fr/docs/reference/react-slz-form) |
 
 ## Ce que l'adapter ne fait pas encore
 
@@ -87,13 +87,13 @@ lève `Missing getServerSnapshot`. À monter côté client uniquement pour l'ins
 
 **`react`** : deux copies cassent les hooks (« Invalid hook call »).
 
-**`slz-form`** : le moteur teste `result instanceof BehaviorState` pour appliquer
+**`core-slz-form`** : le moteur teste `result instanceof BehaviorState` pour appliquer
 les flags qu'un behavior renvoie. Avec deux copies du core, un
 `BehaviorState` construit par l'une échoue le test dans l'autre — **les flags
 sont alors silencieusement ignorés**, sans erreur ni crash. Le champ arrête
 simplement de réagir.
 
-En pratique : n'installez `slz-form` qu'une fois, à la racine de votre
+En pratique : n'installez `core-slz-form` qu'une fois, à la racine de votre
 application. Si vous utilisez `npm link` pour développer contre une copie
 locale, ajoutez une déduplication explicite dans votre bundler
 (`resolve.dedupe` chez Vite).

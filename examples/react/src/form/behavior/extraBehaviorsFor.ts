@@ -8,7 +8,7 @@ import {
     type MetaOf,
     type OptionValueOf,
     type ValueOf,
-} from "slz-form";
+} from "core-slz-form";
 import { loadOptionsThen } from "./loadOptionsThen";
 import { lockWhileBusy } from "./lockWhileBusy";
 

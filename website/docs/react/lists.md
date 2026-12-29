@@ -12,8 +12,8 @@ gives you its rows; each row is a small form of its own, with its own fields.
 
 ```ts
 // src/form/invoice-form.ts
-import { FormController, type FieldArray } from "slz-form";
-import { hooksFor } from "slz-react-form";
+import { FormController, type FieldArray } from "core-slz-form";
+import { hooksFor } from "react-slz-form";
 
 export type InvoiceLine = { label: string; qty: number };
 type InvoiceFields = { lines: FieldArray<InvoiceLine> };
@@ -51,8 +51,8 @@ map. It returns `rows` (in display order) and `append()`, `remove(id)`,
 A row's field is wired with `useFieldOn`, giving it the row's form:
 
 ```tsx
-import type { FieldArrayRow } from "slz-form";
-import { useFieldOn } from "slz-react-form";
+import type { FieldArrayRow } from "core-slz-form";
+import { useFieldOn } from "react-slz-form";
 import type { InvoiceLine } from "./form/invoice-form";
 
 function LineLabel({ row }: { row: FieldArrayRow<InvoiceLine> }) {

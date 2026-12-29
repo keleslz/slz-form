@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { FormController, FormRegister } from "slz-form";
+import { FormController, FormRegister } from "core-slz-form";
 import { hooksForRegister } from "../src/hooksForRegister";
 
 afterEach(cleanup);

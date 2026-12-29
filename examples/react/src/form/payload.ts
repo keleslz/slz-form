@@ -1,4 +1,4 @@
-import type { FieldNameOf, FormController, ValueOf } from "slz-form";
+import type { FieldNameOf, FormController, ValueOf } from "core-slz-form";
 import type { VehicleOrderFields } from "./fields";
 import { normalizePhone } from "@/formatter";
 

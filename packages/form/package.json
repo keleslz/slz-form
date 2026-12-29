@@ -1,5 +1,5 @@
 {
-  "name": "slz-form",
+  "name": "core-slz-form",
   "version": "0.1.0",
   "description": "Moteur de formulaires agnostique de tout framework : l'UI est pilot\u00e9e par des flags group\u00e9s par axe, la validit\u00e9 a une autorit\u00e9 unique, les d\u00e9pendances entre champs sont d\u00e9clar\u00e9es.",
   "keywords": [

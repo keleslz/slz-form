@@ -7,11 +7,11 @@ description: Declare the form in a module, derive typed hooks from it, and write
 
 # Wiring up React
 
-`slz-react-form` is a thin bridge: a few hooks, no provider, no context. It holds no
+`react-slz-form` is a thin bridge: a few hooks, no provider, no context. It holds no
 business logic — that all lives in the core.
 
 ```bash
-npm install slz-form slz-react-form
+npm install core-slz-form react-slz-form
 ```
 
 ## The form module
@@ -21,8 +21,8 @@ hooks from it:
 
 ```ts
 // src/form/signup-form.ts
-import { FormController } from "slz-form";
-import { hooksFor } from "slz-react-form";
+import { FormController } from "core-slz-form";
+import { hooksFor } from "react-slz-form";
 
 export type SignupFields = { email: string; postcode: string; city: string };
 

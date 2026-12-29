@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
-import type { FieldArrayRow, FieldsShape, FormController } from "slz-form";
+import type { FieldArrayRow, FieldsShape, FormController } from "core-slz-form";
 
 export interface UseFieldArrayResult<TRow extends FieldsShape> {
     /** Les lignes dans l'ordre affiché. `row.id` est une clé React stable. */

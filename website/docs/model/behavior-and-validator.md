@@ -85,7 +85,7 @@ A hook returns the flags the behavior wants on the field — a `BehaviorState`,
 built from `ctx.state` — or a promise of one, or nothing ("no change").
 
 ```ts
-import type { IBehavior } from "slz-form";
+import type { IBehavior } from "core-slz-form";
 
 const lockedWhileEmpty: IBehavior<string> = {
     onMount: (ctx) => (ctx.getValue() ? ctx.state.unlock() : ctx.state.lock()),
@@ -158,7 +158,7 @@ what lets you share one instance between fields. This sample uses the plain
 `prefill({ field, fetch })` from `behaviorsFor` is bound to one field:
 
 ```ts
-import { prefill } from "slz-form";
+import { prefill } from "core-slz-form";
 
 const prefillFromProfile = prefill(fetchProfileDefault);
 

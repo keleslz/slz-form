@@ -1,4 +1,4 @@
-import type { FieldNameOf, IBehavior, IValidator, MetaOf, ValueOf } from "slz-form";
+import type { FieldNameOf, IBehavior, IValidator, MetaOf, ValueOf } from "core-slz-form";
 import type { FormName, Forms, HiddenFields } from "@/form/Forms";
 
 /** Les champs d'un formulaire, moins ceux qui passent par `HiddenField`. */

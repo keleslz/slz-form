@@ -17,7 +17,7 @@ You write everything yourself. Useful to see what the engine does, and the
 starting point when a behavior goes off the beaten path.
 
 ```ts
-import { Behavior, FormController, type BehaviorContext, type BehaviorState } from "slz-form";
+import { Behavior, FormController, type BehaviorContext, type BehaviorState } from "core-slz-form";
 
 type AccountFields = { customerReference: string };
 
@@ -77,7 +77,7 @@ parameters are only read when it is created, so a second `form.field(...)` on
 the same name would ignore them.
 
 ```ts
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 
 class ReferenceValidator extends IValidator<string> {
     protected validate(value: string, report: ValidationReport): void {
@@ -110,7 +110,7 @@ the field name and the value type are checked against the field map. Again,
 this replaces the earlier declarations of the field.
 
 ```ts
-import { behaviorsFor } from "slz-form";
+import { behaviorsFor } from "core-slz-form";
 
 const { prefill } = behaviorsFor(form);
 

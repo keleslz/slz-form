@@ -10,7 +10,7 @@ import type {
     OptionValue,
     UiState,
     ValidationIssue,
-} from "slz-form";
+} from "core-slz-form";
 
 export interface UseFieldParams<V = string, M = never> {
     name: string;

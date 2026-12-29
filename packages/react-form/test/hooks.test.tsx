@@ -8,7 +8,7 @@ import {
     type FieldArray,
     type IBehavior,
     type ValidationReport,
-} from "slz-form";
+} from "core-slz-form";
 import { hooksFor } from "../src/hooksFor";
 import { useFieldOn } from "../src/useField";
 

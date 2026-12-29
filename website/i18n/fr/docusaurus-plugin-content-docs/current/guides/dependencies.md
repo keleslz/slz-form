@@ -13,7 +13,7 @@ validator liste cet autre champ dans `watch`. Le moteur le rappelle alors chaque
 fois que le champ observé change.
 
 ```ts
-import { behaviorsFor } from "slz-form";
+import { behaviorsFor } from "core-slz-form";
 
 const { lockUntilValid } = behaviorsFor(form);
 
@@ -32,7 +32,7 @@ Un champ peut lire les autres ; il ne peut **jamais** en écrire un. Pour vider
 `country` :
 
 ```ts
-import type { IBehavior } from "slz-form";
+import type { IBehavior } from "core-slz-form";
 
 const clearWhenCountryChanges: IBehavior<string> = {
     watch: ["country"],

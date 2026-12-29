@@ -1,4 +1,4 @@
-import { FormController } from "slz-form";
+import { FormController } from "core-slz-form";
 import type { VehicleOrderFields } from "./fields";
 
 /**

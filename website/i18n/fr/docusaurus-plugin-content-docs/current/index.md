@@ -81,7 +81,7 @@ Les mots ci-dessous reviennent sur toutes les pages.
 | envoyer un formulaire | [Soumettre un formulaire](guides/submit.md) |
 | l'utiliser sans React | [Sans framework](guides/without-a-framework.md) |
 | brancher un besoin précis | [Guides](guides/prefill.md) |
-| la signature exacte d'une fonction | [Référence API](reference/slz-form/index.md) |
+| la signature exacte d'une fonction | [Référence API](reference/core-slz-form/index.md) |
 | savoir **pourquoi** c'est fait ainsi | [Le dossier de conception](/conception/MODEL) |
 
 ## Ce que ce n'est pas {#what-it-is-not}

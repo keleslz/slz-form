@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { FieldNameOf } from "slz-form";
+import type { FieldNameOf } from "core-slz-form";
 import type { FormName, Forms } from "@/form/Forms";
 import { useWitness } from "./useWitness";
 

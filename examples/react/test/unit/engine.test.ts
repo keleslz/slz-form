@@ -2,7 +2,7 @@
  * Ce que le moteur garantit **hors écran** : des propriétés qu'aucun scénario
  * à l'écran ne peut distinguer, vérifiées directement sur un formulaire.
  */
-import { FormController } from "slz-form";
+import { FormController } from "core-slz-form";
 import { beforeEach, describe, expect, it } from "vitest";
 import { apiIdle, configureApi, getDealer, resetApi } from "@/api";
 import { lookup, type VehicleOrderFields } from "@/form";

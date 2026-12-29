@@ -13,7 +13,7 @@ names: neither `lines[0].qty` nor `lines.0.qty`. Each **row** is a small
 same behaviors as any form.
 
 ```ts
-import { FormController, type FieldArray } from "slz-form";
+import { FormController, type FieldArray } from "core-slz-form";
 
 type InvoiceFields = { customer: string; lines: FieldArray<{ label: string; qty: number }> };
 

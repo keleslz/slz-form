@@ -7,11 +7,11 @@ description: Déclarer le formulaire dans un module, en dériver des hooks typé
 
 # Brancher React
 
-`slz-react-form` est un pont mince : quelques hooks, ni provider ni contexte. Il ne porte
+`react-slz-form` est un pont mince : quelques hooks, ni provider ni contexte. Il ne porte
 aucune logique métier — elle vit tout entière dans le cœur.
 
 ```bash
-npm install slz-form slz-react-form
+npm install core-slz-form react-slz-form
 ```
 
 ## Le module du formulaire
@@ -21,8 +21,8 @@ dérivez-en les hooks :
 
 ```ts
 // src/form/signup-form.ts
-import { FormController } from "slz-form";
-import { hooksFor } from "slz-react-form";
+import { FormController } from "core-slz-form";
+import { hooksFor } from "react-slz-form";
 
 export type SignupFields = { email: string; postcode: string; city: string };
 

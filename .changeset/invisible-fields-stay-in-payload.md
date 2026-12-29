@@ -1,5 +1,5 @@
 ---
-"slz-form": minor
+"core-slz-form": minor
 ---
 
 Un champ masqué reste dans le payload tant qu'il est monté.

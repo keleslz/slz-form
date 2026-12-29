@@ -1,6 +1,6 @@
 ---
-"slz-form": patch
-"slz-react-form": patch
+"core-slz-form": patch
+"react-slz-form": patch
 ---
 
 Les README pointent vers le site de documentation.

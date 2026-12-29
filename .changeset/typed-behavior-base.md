@@ -1,5 +1,5 @@
 ---
-"slz-form": minor
+"core-slz-form": minor
 ---
 
 `Behavior<TFields, T, M>` : la classe de base d'un behavior écrit à la main est

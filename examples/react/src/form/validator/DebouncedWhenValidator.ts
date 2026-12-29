@@ -1,4 +1,4 @@
-import { DebouncedValidator, IValidator, type ValidationContext, type ValidationReport } from "slz-form";
+import { DebouncedValidator, IValidator, type ValidationContext, type ValidationReport } from "core-slz-form";
 
 /**
  * Diffère le validateur décoré **selon le contexte** : la même règle part sans

@@ -1,4 +1,4 @@
-import { IValidator, type ValidationContext, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationContext, type ValidationReport } from "core-slz-form";
 import { getAdvisor } from "@/api";
 
 /**

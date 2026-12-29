@@ -1,4 +1,4 @@
-import { behaviorsFor } from "slz-form";
+import { behaviorsFor } from "core-slz-form";
 import type { VehicleOrderFields } from "./fields";
 
 /**

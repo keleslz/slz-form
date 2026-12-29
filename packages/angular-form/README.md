@@ -1,12 +1,12 @@
-# slz-angular-form — à implémenter
+# angular-slz-form — à implémenter
 
-Adapter Angular de [`slz-form`](../form). Pas encore écrit : ce dossier tient la
+Adapter Angular de [`core-slz-form`](../form). Pas encore écrit : ce dossier tient la
 place et décrit le contrat.
 
 ## Ce que l'adapter doit fournir
 
 Strictement le pont Angular ↔ core, **aucune logique métier** — elle vit dans
-`slz-form` et n'est jamais réécrite par un adapter.
+`core-slz-form` et n'est jamais réécrite par un adapter.
 
 | Équivalent React | Forme Angular attendue |
 |---|---|
@@ -36,5 +36,5 @@ Si l'adapter expose des `@Injectable`/directives, il devra être publié au
 `tsup` des autres packages. S'il se limite à des signals et des fonctions
 factory, un build ESM standard suffit.
 
-`slz-form` et `@angular/core` devront être des **peerDependencies** (voir le
-README de `slz-react-form` pour la raison précise côté `slz-form`).
+`core-slz-form` et `@angular/core` devront être des **peerDependencies** (voir le
+README de `react-slz-form` pour la raison précise côté `core-slz-form`).

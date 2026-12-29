@@ -1,5 +1,5 @@
 /**
- * Surface publique de `slz-form`.
+ * Surface publique de `core-slz-form`.
  *
  * Volontairement **explicite** plutôt qu'un `export *` : tout ce qui sort d'ici
  * devient un contrat de version à la première publication. `DependencyGraph`,

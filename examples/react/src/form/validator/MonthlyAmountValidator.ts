@@ -1,4 +1,4 @@
-import { type FieldNameOf, IValidator, type ValidationContext, type ValidationReport } from "slz-form";
+import { type FieldNameOf, IValidator, type ValidationContext, type ValidationReport } from "core-slz-form";
 import { watched } from "../orderBehaviors";
 import type { VehicleOrderFields } from "../fields";
 

@@ -1,5 +1,5 @@
 ---
-"slz-form": minor
+"core-slz-form": minor
 ---
 
 Le moteur ne loggue plus jamais : il route ses erreurs vers le formulaire.

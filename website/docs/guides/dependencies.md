@@ -13,7 +13,7 @@ other field in `watch`. The engine then calls it again whenever the watched
 field changes.
 
 ```ts
-import { behaviorsFor } from "slz-form";
+import { behaviorsFor } from "core-slz-form";
 
 const { lockUntilValid } = behaviorsFor(form);
 
@@ -31,7 +31,7 @@ A field can read the others; it can **never** write to one. To clear `region`
 when `country` changes, the behavior goes on `region` and watches `country`:
 
 ```ts
-import type { IBehavior } from "slz-form";
+import type { IBehavior } from "core-slz-form";
 
 const clearWhenCountryChanges: IBehavior<string> = {
     watch: ["country"],

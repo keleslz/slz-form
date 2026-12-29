@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react";
-import type { FieldNameOf } from "slz-form";
+import type { FieldNameOf } from "core-slz-form";
 import type { FormName, Forms } from "@/form/Forms";
 import { formOf } from "@/form/register";
 

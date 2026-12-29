@@ -1,5 +1,5 @@
 ---
-"slz-react-form": minor
+"react-slz-form": minor
 ---
 
 `FormProvider` et `useFormRegister` sont retirés de l'adaptateur React.

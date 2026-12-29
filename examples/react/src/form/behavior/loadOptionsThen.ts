@@ -1,4 +1,4 @@
-import type { BehaviorContext, BehaviorState, FieldOption, IBehavior, OptionValue } from "slz-form";
+import type { BehaviorContext, BehaviorState, FieldOption, IBehavior, OptionValue } from "core-slz-form";
 
 /**
  * `loadOptions`, plus une décision **une fois la liste connue** : choisir une

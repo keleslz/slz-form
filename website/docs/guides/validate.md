@@ -14,7 +14,7 @@ report issues through `report`.
 ## A rule
 
 ```ts
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 
 class EmailValidator extends IValidator<string> {
     protected validate(value: string, report: ValidationReport) {
@@ -94,7 +94,7 @@ Declare the fields the rule reads in `watch`; the rule is re-run when **their
 value** changes.
 
 ```ts
-import { IValidator, type ValidationContext, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationContext, type ValidationReport } from "core-slz-form";
 
 class SameAsPassword extends IValidator<string> {
     readonly watch = ["password"];
@@ -110,7 +110,7 @@ the watched field with its value type, the same way `Behavior<Fields, T>` does
 for a hand-written behavior.
 
 ```ts
-import { Validator, type ValidationContext, type ValidationReport } from "slz-form";
+import { Validator, type ValidationContext, type ValidationReport } from "core-slz-form";
 
 type SignupFields = { password: string; confirm: string };
 
@@ -147,7 +147,7 @@ Pass an array. Each validator keeps its own rules, and their issues are added
 up:
 
 ```ts
-import { ExternalValidator } from "slz-form";
+import { ExternalValidator } from "core-slz-form";
 
 const serverIssues = new ExternalValidator<string>();
 
@@ -169,7 +169,7 @@ Only `severity: "error"` blocks. If your server uses other words, map them to
 ## Waiting before validating
 
 ```ts
-import { DebouncedValidator } from "slz-form";
+import { DebouncedValidator } from "core-slz-form";
 
 new DebouncedValidator(new UsernameValidator(), 400);
 ```

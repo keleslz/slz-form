@@ -1,4 +1,4 @@
-import type { ValidationIssue } from "slz-form";
+import type { ValidationIssue } from "core-slz-form";
 import { UNVERIFIED_MESSAGE } from "./messages";
 
 /** Le message à afficher sous un champ : le sien, sauf si le constat est « non vérifié ». */

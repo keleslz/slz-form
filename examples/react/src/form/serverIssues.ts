@@ -1,4 +1,4 @@
-import { ExternalValidator } from "slz-form";
+import { ExternalValidator } from "core-slz-form";
 
 /**
  * Les constats que le serveur renvoie **après** l'envoi — un 422 « ce numéro

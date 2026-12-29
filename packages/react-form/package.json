@@ -1,7 +1,7 @@
 {
-  "name": "slz-react-form",
+  "name": "react-slz-form",
   "version": "0.1.0",
-  "description": "Adapter React de slz-form : des hooks, sans provider ni logique m\u00e9tier.",
+  "description": "Adapter React de core-slz-form : des hooks, sans provider ni logique m\u00e9tier.",
   "keywords": [
     "form",
     "forms",
@@ -38,12 +38,12 @@
   },
   "peerDependencies": {
     "react": ">=18",
-    "slz-form": "^0.1.0"
+    "core-slz-form": "^0.1.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.14",
     "react": "^19.2.6",
-    "slz-form": "^0.1.0",
+    "core-slz-form": "^0.1.0",
     "react-dom": "^19.2.6"
   },
   "engines": {

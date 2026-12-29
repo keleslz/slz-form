@@ -17,7 +17,7 @@ Vous écrivez tout vous-même. Utile pour voir ce que fait le moteur, et point d
 départ quand un behavior sort des sentiers battus.
 
 ```ts
-import { Behavior, FormController, type BehaviorContext, type BehaviorState } from "slz-form";
+import { Behavior, FormController, type BehaviorContext, type BehaviorState } from "core-slz-form";
 
 type AccountFields = { customerReference: string };
 
@@ -77,7 +77,7 @@ champ ne sont lus qu'à sa création, un second `form.field(...)` sur le même n
 les ignorerait.
 
 ```ts
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 
 class ReferenceValidator extends IValidator<string> {
     protected validate(value: string, report: ValidationReport): void {
@@ -110,7 +110,7 @@ nom du champ et le type de la valeur sont vérifiés contre la map de champs. L�
 encore, ceci remplace les déclarations précédentes du champ.
 
 ```ts
-import { behaviorsFor } from "slz-form";
+import { behaviorsFor } from "core-slz-form";
 
 const { prefill } = behaviorsFor(form);
 

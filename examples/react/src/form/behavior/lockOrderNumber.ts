@@ -1,4 +1,4 @@
-import { lockWhile as lockWhileRaw, type FieldNameOf, type IBehavior } from "slz-form";
+import { lockWhile as lockWhileRaw, type FieldNameOf, type IBehavior } from "core-slz-form";
 import { type VehicleOrderFields } from "../fields";
 import { watched } from "../orderBehaviors";
 

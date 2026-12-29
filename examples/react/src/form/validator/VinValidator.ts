@@ -1,4 +1,4 @@
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 import { vinError } from "./vin";
 
 /** Somme de contrôle réelle (ISO 3779), sur un champ facultatif (B61). Le message dit quoi corriger. */

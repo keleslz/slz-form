@@ -1,4 +1,4 @@
-import type { FieldNameOf, ValueOf } from "slz-form";
+import type { FieldNameOf, ValueOf } from "core-slz-form";
 import type { FormName, Forms, HiddenFields } from "@/form/Forms";
 import { useFieldOf } from "@/form/register";
 

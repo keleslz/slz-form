@@ -1,4 +1,4 @@
-# Audit de couverture — `slz-form`
+# Audit de couverture — `core-slz-form`
 
 > **Statut : traité.** Ce document était un relevé, pas un changelog. Il reste
 > ici comme trace de ce qui a été trouvé et de ce qui a été décidé — les numéros

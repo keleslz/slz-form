@@ -14,7 +14,7 @@ signalez les constats par `report`.
 ## Une règle {#a-rule}
 
 ```ts
-import { IValidator, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationReport } from "core-slz-form";
 
 class EmailValidator extends IValidator<string> {
     protected validate(value: string, report: ValidationReport) {
@@ -96,7 +96,7 @@ Déclarez dans `watch` les champs que lit la règle ; elle est relancée quand
 **leur valeur** change.
 
 ```ts
-import { IValidator, type ValidationContext, type ValidationReport } from "slz-form";
+import { IValidator, type ValidationContext, type ValidationReport } from "core-slz-form";
 
 class SameAsPassword extends IValidator<string> {
     readonly watch = ["password"];
@@ -112,7 +112,7 @@ Liez la règle à la carte des champs et la lecture revient typée :
 comme `Behavior<Fields, T>` le fait pour un behavior écrit à la main.
 
 ```ts
-import { Validator, type ValidationContext, type ValidationReport } from "slz-form";
+import { Validator, type ValidationContext, type ValidationReport } from "core-slz-form";
 
 type SignupFields = { password: string; confirm: string };
 
@@ -150,7 +150,7 @@ Passez un tableau. Chaque validator garde ses propres règles, et leurs constats
 s'additionnent :
 
 ```ts
-import { ExternalValidator } from "slz-form";
+import { ExternalValidator } from "core-slz-form";
 
 const serverIssues = new ExternalValidator<string>();
 
@@ -172,7 +172,7 @@ traduisez-les en `"error"` ou `"warning"` avant d'appeler `set()`.
 ## Attendre avant de valider
 
 ```ts
-import { DebouncedValidator } from "slz-form";
+import { DebouncedValidator } from "core-slz-form";
 
 new DebouncedValidator(new UsernameValidator(), 400);
 ```

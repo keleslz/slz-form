@@ -13,8 +13,8 @@ formulaire à part entière, avec ses propres champs.
 
 ```ts
 // src/form/invoice-form.ts
-import { FormController, type FieldArray } from "slz-form";
-import { hooksFor } from "slz-react-form";
+import { FormController, type FieldArray } from "core-slz-form";
+import { hooksFor } from "react-slz-form";
 
 export type InvoiceLine = { label: string; qty: number };
 type InvoiceFields = { lines: FieldArray<InvoiceLine> };
@@ -53,8 +53,8 @@ Le champ d'une ligne se branche avec `useFieldOn`, en lui donnant le formulaire
 de la ligne :
 
 ```tsx
-import type { FieldArrayRow } from "slz-form";
-import { useFieldOn } from "slz-react-form";
+import type { FieldArrayRow } from "core-slz-form";
+import { useFieldOn } from "react-slz-form";
 import type { InvoiceLine } from "./form/invoice-form";
 
 function LineLabel({ row }: { row: FieldArrayRow<InvoiceLine> }) {

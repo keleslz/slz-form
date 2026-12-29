@@ -1,5 +1,5 @@
 ---
-"slz-form": minor
+"core-slz-form": minor
 ---
 
 Un select dépendant vidé par sa dépendance n'affiche plus « requis ».
