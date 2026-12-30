@@ -56,6 +56,11 @@ const sidebars: SidebarsConfig = {
                 "react/lists",
             ],
         },
+        {
+            type: "category",
+            label: "Developers",
+            items: ["developers/architecture"],
+        },
     ],
 
     // La référence est générée par TypeDoc : son contenu ne s'écrit pas ici, il
