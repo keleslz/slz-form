@@ -15,7 +15,7 @@ description: useField, useForm and useFieldArray — what they take, what they r
 | `useFieldArray(name)` | the rows of a list: `rows`, `append`, `remove`, `move`, `clear` |
 | `useFieldOn(form, params)` | `useField` for a form you pass in — used for the fields of a [row](./lists.md) |
 | `useFieldArrayOn(form, name)` | `useFieldArray` for a form you pass in — a list nested in a row |
-| `hooksForRegister<Forms>(register)` | returns `formOf` and `useFieldOf`, bound to a `FormRegister` and typed by the app's forms map |
+| `hooksForRegister(register)` | returns `formOf` and `useFieldOf`, bound to a `FormRegister` and typed by the forms map the register declares |
 
 ## `useField`
 
@@ -131,24 +131,31 @@ there — a debug panel listing every form, for instance:
 // src/form/register.ts
 import { FormRegister } from "core-slz-form";
 
-export const register = new FormRegister({ values: [signupForm, invoiceForm] });
+export type Forms = { signup: SignupFields; invoice: InvoiceFields };
+
+export const register = new FormRegister<Forms>({ values: [signupForm, invoiceForm] });
 ```
 
-The register gives `names()`, `get(name)`, `require(name)`, `snapshots()` and
-`listen(callback)`.
+`Forms` is the forms map of the app. Each key is the name of a registered form,
+and its value is that form's field map. The register gives `names()`,
+`get(name)`, `require(name)`, `formOf(name)`, `snapshots()` and
+`listen(callback)`. `get`, `require` and `formOf` return the form typed by its
+map, so `register.require("signup").field("email")` compiles and
+`register.require("signup").field("typo")` does not.
 
-:::caution Known gap: the register is not typed by field map
-`register.get(name)` and `register.require(name)` return a form whose field
-map is lost, so `.field("email")` on it does not compile. Use the register to
-list forms and read their snapshots; to work with a form's fields by name, go
-through `hooksForRegister` below.
-:::
+`formOf` is bound to the register, so the register module can export it once.
+Without React, this line gives you the typed accessor from the core:
+
+```ts
+export const { formOf } = register;
+```
 
 ## `hooksForRegister`
 
 For field components that receive the **form name** in props — `<TextField
 form="address" name="postcode" />` — and never import a form instance. Declare
-the forms map once, next to the register, and bind the helpers to it:
+the register with its forms map, then bind the helpers to it. The helpers read
+the map from the register:
 
 ```ts
 // src/form/register.ts
@@ -157,13 +164,16 @@ import { hooksForRegister } from "react-slz-form";
 
 export type Forms = { address: AddressFields; order: OrderFields };
 
-export const register = new FormRegister({ values: [addressForm, orderForm] });
-export const { formOf, useFieldOf } = hooksForRegister<Forms>(register);
+export const register = new FormRegister<Forms>({ values: [addressForm, orderForm] });
+export const { formOf, useFieldOf } = hooksForRegister(register);
 ```
+
+A register declared without its map still works with the explicit form
+`hooksForRegister<Forms>(register)`.
 
 | Member | What it is |
 |---|---|
-| `formOf(name)` | the registered form of that name, typed by its map: `formOf("address").field("postcode")` compiles, `formOf("adress")` does not |
+| `formOf(name)` | the register's own `formOf`: the registered form of that name, typed by its map. `formOf("address").field("postcode")` compiles, `formOf("adress")` does not |
 | `useFieldOf(form, params)` | `useField` on the form of that name — `form` is checked against `Forms`, `name` against that form's field map, value and meta follow |
 
 ```tsx

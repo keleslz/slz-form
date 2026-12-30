@@ -97,15 +97,16 @@ handles. In the demo, `NumberField` only accepts number fields:
 
 The price: adding a field costs one line in the map on top of the one in the
 view. In exchange, field names, values and helper callbacks are typed with **no
-`as`**. Three places are not typed by the map — two you handle without a cast,
-one you avoid for now. `form.values()` is a `Record<string, unknown>`: read a
+`as`**. Two places are not typed by the map, and you handle both without a
+cast. `form.values()` is a `Record<string, unknown>`: read a
 typed value with `form.get(name)`
 ([Submit a form](../guides/submit.md#what-you-send-formvalues)). A value read
 with `ctx.watched()` is `unknown`: narrow it
 ([Repeatable fields](../guides/repeatable-fields.md#a-rule-about-the-whole-list)).
-And a form taken from the `FormRegister` is untyped — a known gap of the
-register itself; to work with a form's fields by name, go through
-`hooksForRegister` ([Hooks](../react/hooks.md#hooksforregister)).
+A form taken from the `FormRegister` keeps its map. Declare the register with
+the forms map of the app, `new FormRegister<Forms>(...)`, and `formOf(name)`
+returns the typed form
+([Hooks](../react/hooks.md#the-register-is-a-module-level-object)).
 
 ## The ready-made behaviors
 
@@ -167,6 +168,7 @@ from a full class down to the helper.
 ## The model in thirty seconds
 
 - **`FormRegister`** — every form of the app, gathered in one place (optional).
+  It is typed by the forms map and exposes `formOf(name)`.
   - **`FormController`** — one form: creates its fields, gathers their values,
     gates the submission.
     - **dependency graph** — who watches whom; a cycle is rejected when a field

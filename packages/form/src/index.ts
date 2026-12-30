@@ -76,6 +76,7 @@ export type {
 export { FormController } from "./form/FormController";
 export type { FieldNameOf, FormParams } from "./form/FormController";
 export { FormRegister } from "./form/FormRegister";
+export type { FormsShape } from "./form/FormsShape";
 export { FormSnapshot } from "./form/FormSnapshot";
 export type { ArraySummary, FieldSummary } from "./form/FormSnapshot";
 export type { FormStatus, FormView } from "./form/FormView";

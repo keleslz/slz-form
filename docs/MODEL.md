@@ -156,12 +156,17 @@ FormRegister              tous les formulaires de l'app          (≈ root reduc
 
 ### FormRegister
 Instanciable au niveau module, ne prend que des instances de `FormController` :
-`new FormRegister({ values: [carForm, ...] })`. Il connaît l'état de tous les
-formulaires (`snapshots()`), refuse les doublons de nom, et expose `require(name)`
-qui échoue bruyamment sur une faute de frappe. C'est le fichier qui répond à
-« quels formulaires a mon app ? ». Il range des `FormController<any>` : côté
-React, `hooksForRegister<Forms>(register)` rend `formOf(name)` et
-`useFieldOf(form, params)`, typés par la map des formulaires de l'application.
+`new FormRegister<Forms>({ values: [carForm, ...] })`. Il connaît l'état de tous
+les formulaires (`snapshots()`), refuse les doublons de nom, et expose
+`require(name)` qui échoue bruyamment sur une faute de frappe. C'est le fichier
+qui répond à « quels formulaires a mon app ? ». `Forms` est la map des
+formulaires de l'application (`FormsShape`) : elle rattache chaque nom à sa map
+de champs. `get`, `require` et `formOf` rendent le formulaire typé par elle.
+`formOf` est lié à l'instance, pour que le module du registre l'exporte une
+fois : `export const { formOf } = register;`. Côté React,
+`hooksForRegister(register)` déduit la map du registre, rend le même `formOf`
+et ajoute `useFieldOf(form, params)`. Sans paramètre de type, le registre
+accepte tout nom et rend un `FormController<any>`.
 
 ### FormController
 `new FormController<CarFields>({ name })` — la map déclare ce que vaut chaque
@@ -348,9 +353,13 @@ export const CAR_CONFIGURATION_FORM = "car-configuration";
 export const carConfigurationForm = new FormController({ name: CAR_CONFIGURATION_FORM });
 
 // examples/react/src/form/register.ts                 (≈ le root reducer, sans <Provider>)
-export const register = new FormRegister({ values: [carConfigurationForm] });
-export const { formOf, useFieldOf } = hooksForRegister<Forms>(register);
+export const register = new FormRegister<Forms>({ values: [carConfigurationForm] });
+export const { formOf, useFieldOf } = hooksForRegister(register);
+// sans React, le cœur seul rend le même accesseur : export const { formOf } = register;
 ```
+
+L'exemple `examples/react` garde la forme explicite `hooksForRegister<Forms>(register)`
+sur un registre déclaré sans map : elle compile toujours.
 
 Dans la vue, **aucun composant n'importe une instance de form** : il en nomme
 un, et le register — un objet de module, ni provider ni contexte — le résout.
@@ -373,7 +382,7 @@ Ajouter un champ = ajouter cette ligne. Le module `form` n'est pas touché.
 | 3 | État du Behavior | le Behavior le **retourne**, le Controller le stocke | invariant 2 ; une instance partagée ne fuite pas entre champs |
 | 4 | États intermédiaires async | `ctx.push(state)` | un `await` ne retourne rien |
 | 5 | Câblage Form ↔ Field | `form.field(name)` — get-or-create | ajouter un champ reste une ligne dans la vue |
-| 6 | Résolution du form | par **nom**, via le register, objet de module (`hooksForRegister`) | aucun composant n'importe un FormController ; un provider React a existé puis a été retiré (#124), faute d'usage |
+| 6 | Résolution du form | par **nom**, via le register, objet de module (`formOf`, et `hooksForRegister` côté React) | aucun composant n'importe un FormController ; un provider React a existé puis a été retiré (#124), faute d'usage |
 | 7 | Réactivité inter-champs | `watch: WatchTarget[]` + `DependencyGraph` | invariants 7 et 23 ; `ctx.watched()` **throw** sur un nom non déclaré |
 | 8 | Cycles de dépendance | rejetés au wiring | une boucle est une erreur de conception, autant la voir tôt |
 | 9 | `hasFlag(...)` | **ET** ; `hasAny(...)` pour le OU | sans le ET, une condition composée retombe sur des booléens — c'est ce qui s'était produit |
@@ -412,6 +421,7 @@ Ajouter un champ = ajouter cette ligne. Le module `form` n'est pas touché.
 | 42 | `Behavior<TFields, T, M>` : la classe de base liée à la map | la map des champs devient le premier paramètre de type de `Behavior` ; la classe déclare les sept hooks (pour `override` et l'autocomplétion), `watch` n'accepte que des noms de la map, et `protected watched(ctx, name)` rend la vue typée pour tout nom de la map — un pont `as` de plus, dans `Behavior.ts`. La map est celle du behavior : rien ne vérifie qu'elle est celle du formulaire qui le reçoit, même limite que `behaviorsFor` | le contrat d'extension est l'écriture à la main, et c'est là que le typage se perdait (#48) : `watch` en `string[]`, `ctx.watched` en `unknown`, et chaque consommateur réimportait `watched` depuis sa fabrique. Restreindre `watched` à ce que `watch` déclare **à la compilation** a été tenté et écarté : le `this` polymorphe ne se résout pas, il aurait fallu répéter la liste en paramètre de type — la garde reste au moteur (invariants 7, 23), comme pour les helpers. Une classe produite par `behaviorsFor` a été écartée aussi : le bas niveau doit venir du cœur, pas d'une fabrique. `IValidator` a le même trou et attend la même réponse |
 | 43 | `Validator<TFields, T>` : le validator lié à la map, à côté d'`IValidator<T>` | une sous-classe abstraite d'`IValidator<T>`, dans son fichier : `watch` n'accepte que des noms de la map, `protected watched(ctx, name)` rend la vue typée — même pont `as` que `Behavior.watched` | le pendant de l'arbitrage 42, mais sans casser `IValidator<T>` : plus d'une centaine de sous-classes dans les tests, la doc et l'exemple, et quatre dans le cœur (`Default`, `External`, `Composite`, `Debounced`) qui n'ont **pas** de map — leur imposer un premier paramètre de type aurait été du bruit. Même limite que `Behavior` : la map est celle du validator, rien ne vérifie qu'elle est celle du formulaire qui le reçoit. La symétrie tient quand même : `IBehavior` / `Behavior` d'un côté, `IValidator` / `Validator` de l'autre, le contrat nu et la base typée. Restreindre `watched` à ce que `watch` déclare à la compilation reste écarté, pour la raison de l'arbitrage 42 |
 | 44 | Un canal de **failures** sur le champ, à côté des constats | le champ porte `failures` : ce qui a **cassé autour de lui** — un fetch qui rejette dans un behavior, une règle qui lève — avec son origine (`scope`, `source` : le helper, le hook ou la règle, `error`, `at`), et un flag **cumulé** `failed` tant qu'il y en a au moins une. Les helpers `loadOptions`, `lookup`, `prefill` gardent leur traitement (liste vide, valeur laissée, `onError`) **et** consignent la failure par `ctx.reportFailure(error)`, le pendant du `reportFailure` du contexte de validation ; le moteur consigne de même les crashs de hook et de règle qu'il attrape. Une failure est **remplacée** à la réaction suivante de la même source — pour un behavior, une passe de `onMount`, `onChange` ou `onDependencyChanged` qu'il joue, pas un `focus` ni le flush d'un `submit` ; pour une règle, le `handle` suivant, un run périmé ne consignant rien —, effacée au `reset()` et au démontage. Le formulaire les agrège comme il agrège `errors`, sur les champs **montés** (un champ masqué dont la liste a échoué a bien échoué), et porte `failed` à son tour ; `engineErrors` ne change pas : il reçoit toujours les gardes violées et les crashs non attrapés, et rien de ce qu'un helper a géré | trois sortes d'erreurs partageaient un mot : le **constat** d'un validator (`errors`, le verdict), la **faute de conception** (`engineErrors`, `guard-violation`), et l'**échec du code de l'application**, qui n'avait pas de place — un validator qui casse marquait au moins `unverified`, un behavior qui casse ne laissait rien, parce que le helper attrapait et se taisait sans `onError`, et qu'un behavior ne peut pas écrire dans `errors` (invariant 13). Vu dans l'exemple : `listBrands()` qui lève donnait une liste vide, un champ au repos, et aucune trace nulle part. Mettre l'échec dans `errors` aurait fait émettre de la validité par un behavior et bloqué la soumission pour une cause que l'utilisateur ne peut pas corriger en tapant ; le mettre seulement dans `engineErrors` le cachait à la vue, qui ne lit que le snapshot. D'où un canal **à part**, donnée et flag du même mot, hors verdict, dans le snapshot — donc visible de la vue, du debugger, et de tout ce qui écoute le formulaire ou le registre, sans canal d'abonnement nouveau (arbitrage 36 tient). Le remplacement à la passe suivante plutôt qu'à sa fin : un helper qui attrape termine sa passe normalement, effacer à la fin aurait effacé ce qu'il venait de consigner. Le nom : `failures`, pas « incidents » ni « unhandled » — le moteur **a** attrapé, c'est l'application qui n'a pas traité ; `report.fail()` et `reportFailure` disaient déjà ce mot |
+| 45 | Le registre typé par la map des formulaires | `FormRegister<TForms extends FormsShape>` : `get`, `require` et le nouveau `formOf` rendent `FormController<TForms[K]>`, et le nom est contraint aux clés de la map. `formOf` est une propriété liée à l'instance, comme `listen`, pour que le module du registre l'exporte une fois (`export const { formOf } = register;`). `FormsShape` vit dans le cœur, à côté du registre, et l'adaptateur React le réexporte. `hooksForRegister(register)` déduit la map du registre, reprend son `formOf` et n'ajoute que `useFieldOf`. Sans paramètre de type, la map par défaut accepte tout nom et rend un `FormController<any>`, comme avant | le typage d'un registre n'a rien à voir avec React (#46) : un formulaire pris par son nom perdait sa map dans le cœur, et seul l'adaptateur la retrouvait, par un `as` qui retypait le formulaire entier. Le registre porte maintenant la map, donc le cœur seul, une vue sans framework comme un composant React, résout un formulaire typé, et le `as` a disparu. Le constructeur ne peut pas déduire les noms des instances qu'il reçoit : la map reste déclarée par l'application, et un nom de la map absent du registre échoue à l'appel de `require`, comme avant. La forme explicite `hooksForRegister<Forms>(register)` sur un registre sans map compile toujours : son `FormController<any>` se range sous `Forms`, ce qui rend le changement non cassant |
 
 ---
 
@@ -459,6 +469,7 @@ Ajouter un champ = ajouter cette ligne. Le module `form` n'est pas touché.
 | 38 | Le moteur ne loggue jamais | aucun `console.*` dans `packages/form/src` : une erreur de hook — rejet asynchrone, garde du moteur violée, règle qui casse — est **routée** vers le formulaire, taguée `hook-error` ou `guard-violation`. `FieldController` la remet au `FormController` par `host.reportEngineError`, qui la bufferise (borné, vidé au `reset()`) pour lecture par `form.engineErrors` — un tampon, pas un canal d'abonnement (arbitrage 36). La validation route par un sink injecté au site du catch (`ValidationContext.reportFailure`), propagé base → composite → différé ; le contexte détaché ne le porte pas |
 | 39 | Vider n'est pas toucher | `BehaviorContext.clear()` remet `touched` à faux avant d'écrire `undefined`, et republie même quand la valeur était déjà vide. `resolveValidity` rend alors `pristine` : le flag `error` s'éteint, `errors` reste. `loadOptions` l'appelle à la place de `setValue(undefined)` quand une dépendance recharge la liste (arbitrage 37) |
 | 40 | Un échec n'est pas un verdict, et il ne se tait pas | tout ce qu'un hook ou une règle lève, attrapé par le moteur ou par un helper, finit dans `field.failures` avec son origine, et allume `failed` ; jamais dans `errors`, jamais dans le verdict (invariant 13), jamais avalé. `FieldSnapshot.equals` et `FormSnapshot.equals` comparent les failures, sans quoi une failure ne se propagerait pas |
+| 41 | Un formulaire résolu par son nom reste typé | `FormRegister<TForms>` : `get`, `require` et `formOf` rendent `FormController<TForms[K]>`, sans `as` ni dans le cœur ni dans l'adaptateur (arbitrage 45) |
 
 ---
 
