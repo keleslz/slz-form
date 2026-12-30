@@ -10,5 +10,8 @@
   },
   "sidebar.guide.category.React": {
     "message": "React"
+  },
+  "sidebar.guide.category.Developers": {
+    "message": "Développeurs"
   }
 }
