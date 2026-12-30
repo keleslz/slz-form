@@ -2,80 +2,80 @@
 id: installation
 title: Installation
 sidebar_position: 2
-description: Installer les packages, ou lancer la démo depuis le dépôt.
+description: Installer les paquets dans votre application.
 ---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
 
 # Installation
 
-**Prérequis :** Node.js ≥ 20.19, npm. TypeScript en `strict: true` —
-l'affinage des types des noms de champ et des valeurs en dépend.
+**Prérequis :** Node.js ≥ 20.19.
 
-## Dans votre application
+## Dans votre application {#in-your-application}
+
+<Tabs groupId="package-manager">
+  <TabItem value="npm" label="npm" default>
 
 ```bash
 npm install core-slz-form react-slz-form
 ```
 
+  </TabItem>
+  <TabItem value="yarn" label="yarn">
+
+```bash
+yarn add core-slz-form react-slz-form
+```
+
+  </TabItem>
+  <TabItem value="pnpm" label="pnpm">
+
+```bash
+pnpm add core-slz-form react-slz-form
+```
+
+  </TabItem>
+  <TabItem value="bun" label="bun">
+
+```bash
+bun add core-slz-form react-slz-form
+```
+
+  </TabItem>
+</Tabs>
+
 Le moteur seul suffit si vous n'utilisez pas React :
+
+<Tabs groupId="package-manager">
+  <TabItem value="npm" label="npm" default>
 
 ```bash
 npm install core-slz-form
 ```
 
-`core-slz-form` n'a **aucune dépendance de production** et n'expose que de l'**ESM** —
-pas de build CommonJS.
-
-### Une seule copie de chaque
-
-De l'adapter React, `core-slz-form` et `react` sont des **peer dependencies** : votre
-application doit résoudre une seule copie de chacun.
-
-Deux copies de React cassent les hooks. Deux copies de `core-slz-form` cassent le
-test `instanceof BehaviorState` du moteur — les flags sont alors
-**silencieusement** ignorés, ce qui est bien pire qu'une erreur. Si un behavior
-semble n'avoir aucun effet, vérifiez ce point d'abord.
-
-## Depuis le dépôt
+  </TabItem>
+  <TabItem value="yarn" label="yarn">
 
 ```bash
-git clone https://github.com/keleslz/slz-form.git
-cd slz-form
-npm install     # npm workspaces: everything is linked locally
-npm run dev     # opens the React demo
+yarn add core-slz-form
 ```
 
-La démo, c'est **un formulaire, deux implémentations** : une commande de
-véhicule de 33 champs, en création et en édition, avec listes dépendantes,
-préremplissages, vérifications distantes, verrous par rôle et par canal. Un
-onglet la déclare sur le moteur, l'autre l'écrit à la main en `useState` ; même
-balisage, même API simulée, et un compteur de rendus par champ rend l'écart
-visible. `npm run test:e2e` joue un scénario sur les deux onglets et compare ce
-que l'utilisateur voit.
-
-En développement, la démo pointe vers les **sources** des packages : modifier le
-moteur recharge la démo à chaud, sans rebuild.
-
-### Les vérifications
+  </TabItem>
+  <TabItem value="pnpm" label="pnpm">
 
 ```bash
-npm run typecheck      # all 3 workspaces
-npm run lint
-npm test               # engine unit tests
-npm run test:e2e       # the demo in a real browser
-npm run build          # packages (tsup) then demo (vite)
+pnpm add core-slz-form
 ```
 
-La CI rejoue tout cela sur chaque PR, plus le contenu réellement publié
-(`npm pack --dry-run`).
-
-## Le site de documentation
-
-Il vit dans `website/`, **hors** des workspaces npm : Docusaurus tire beaucoup
-de dépendances, et les jobs de CI du moteur n'ont pas à les payer.
+  </TabItem>
+  <TabItem value="bun" label="bun">
 
 ```bash
-npm install            # at the root first: TypeDoc reads the sources through this path
-cd website
-npm install
-npm start
+bun add core-slz-form
 ```
+
+  </TabItem>
+</Tabs>
+
+Les paquets sont publiés en ESM seulement : un projet qui charge ses modules avec `require()` ne peut pas les utiliser.

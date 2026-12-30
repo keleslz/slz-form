@@ -2,79 +2,80 @@
 id: installation
 title: Installation
 sidebar_position: 2
-description: Install the packages, or run the demo from the repository.
+description: Install the packages in your application.
 ---
+
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
 
 # Installation
 
-**Requirements:** Node.js ≥ 20.19, npm. TypeScript with `strict: true` — the
-narrowing of field names and values depends on it.
+**Requirements:** Node.js ≥ 20.19.
 
 ## In your application
+
+<Tabs groupId="package-manager">
+  <TabItem value="npm" label="npm" default>
 
 ```bash
 npm install core-slz-form react-slz-form
 ```
 
+  </TabItem>
+  <TabItem value="yarn" label="yarn">
+
+```bash
+yarn add core-slz-form react-slz-form
+```
+
+  </TabItem>
+  <TabItem value="pnpm" label="pnpm">
+
+```bash
+pnpm add core-slz-form react-slz-form
+```
+
+  </TabItem>
+  <TabItem value="bun" label="bun">
+
+```bash
+bun add core-slz-form react-slz-form
+```
+
+  </TabItem>
+</Tabs>
+
 The engine alone is enough if you do not use React:
+
+<Tabs groupId="package-manager">
+  <TabItem value="npm" label="npm" default>
 
 ```bash
 npm install core-slz-form
 ```
 
-`core-slz-form` has **zero runtime dependencies** and ships **ESM** only — no
-CommonJS build.
-
-### A single copy of each
-
-`core-slz-form` and `react` are **peer dependencies** of the React adapter: your
-application must resolve a single copy of each.
-
-Two copies of React break hooks. Two copies of `core-slz-form` break the engine's
-`instanceof BehaviorState` check — flags are then **silently** ignored, which
-is far worse than an error. If a behavior seems to have no effect, check this
-first.
-
-## From the repository
+  </TabItem>
+  <TabItem value="yarn" label="yarn">
 
 ```bash
-git clone https://github.com/keleslz/slz-form.git
-cd slz-form
-npm install     # npm workspaces: everything is linked locally
-npm run dev     # opens the React demo
+yarn add core-slz-form
 ```
 
-The demo is **one form, two implementations**: a 33-field vehicle order, in
-create and edit modes, with dependent lists, prefills, remote checks, locks by
-role and channel. One tab declares it on the engine, the other writes the same
-form by hand with `useState`; same markup, same fake API, and a per-field render
-counter makes the gap visible. `npm run test:e2e` plays one scenario on both
-tabs and diffs what the user sees.
-
-In development, the demo points at the packages' **sources**: editing the
-engine hot-reloads the demo, with no rebuild.
-
-### The checks
+  </TabItem>
+  <TabItem value="pnpm" label="pnpm">
 
 ```bash
-npm run typecheck      # all 3 workspaces
-npm run lint
-npm test               # engine unit tests
-npm run test:e2e       # the demo in a real browser
-npm run build          # packages (tsup) then demo (vite)
+pnpm add core-slz-form
 ```
 
-CI replays all of this on every PR, plus the content actually published
-(`npm pack --dry-run`).
-
-## The documentation site
-
-It lives in `website/`, **outside** the npm workspaces: Docusaurus pulls in a
-lot of dependencies, and the engine's CI jobs should not have to pay for them.
+  </TabItem>
+  <TabItem value="bun" label="bun">
 
 ```bash
-npm install            # at the root first: TypeDoc reads the sources through this path
-cd website
-npm install
-npm start
+bun add core-slz-form
 ```
+
+  </TabItem>
+</Tabs>
+
+The packages are published as ESM only: a project that loads its modules with `require()` cannot use them.
