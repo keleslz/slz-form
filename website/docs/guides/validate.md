@@ -1,15 +1,15 @@
 ---
 id: validate
-title: Validate
+title: Validation
 sidebar_position: 2
-description: Write a rule, report blocking issues and warnings with codes, read other fields, combine validators, and show server errors.
+description: A validator judges a value, and it is the only source of validity for its field.
 ---
 
-# Validate
+# Validation
 
 A validator **judges** a value: it is the only source of validity for its
-field. You extend `IValidator<T>`, where `T` is the type of the value, and
-report issues through `report`.
+field. You extend `IValidator<T>`, where `T` is the type of the value, and you
+report issues through `report`. The same contract covers text, numbers, booleans, option lists, files and dates: each validator judges its own type.
 
 ## A rule
 
@@ -25,34 +25,36 @@ class EmailValidator extends IValidator<string> {
 form.field("email", { required: true, validator: new EmailValidator() });
 ```
 
-The rule runs every time the value changes — on `change()`, on a value written
-by a behavior, when the field mounts — and again on blur and on submission.
+The rule runs every time the value changes, on `change()`, on a value written
+by a behavior, when the field mounts, and again when the user leaves the field
+and on submission.
 
 A rule can be `async`: return a promise, and the field carries `loading` until
 it settles. Pass `ctx.signal` (the third argument) to `fetch`, so a request is
-cancelled when the field unmounts.
+cancelled when the field unmounts. If the value changes during the wait, the outdated pass is stale: its response writes no verdict and no flag, only the last one counts.
 
-:::caution Give one validator instance to one field
-A validator instance holds its field's verdict. Passing the same instance as
-the `validator` of two fields throws when the second field is created. Create
-one per field. (A member of an array of two or more validators may be shared:
-the array holds the verdict.)
+:::caution One validator instance for one field
+A validator instance holds the verdict of its field. Passing the same instance
+as the `validator` of two fields throws an error when the second one is created.
+Create one per field. (A member of an array of two or more validators can be
+shared: the array holds the verdict.)
 :::
 
 ## Empty values and `required`
 
-Rules **do not run on an empty value** — `undefined`, `null`, a blank string,
-an empty array. Whether an empty field is acceptable is what `required` says:
+Rules **do not run on an empty value**: `undefined`, `null`, a blank string, an
+empty array. Whether an empty field is acceptable or not is what `required`
+says:
 
 | Field option | Effect |
 |---|---|
 | `required: true` | an empty value gets a blocking issue, `code: "required"`, message `"This field is required"` |
 | `requiredMessage: "…"` | replaces that message |
-| `requiredTrue: true` | with `required: true`, also treats `false` as empty — for a checkbox that must be ticked. On its own it only makes rules skip `false`; use it with `required: true` |
+| `requiredTrue: true` | with `required: true`, also treats `false` as empty, for a checkbox that must be ticked. On its own, it only stops the rules from running on `false`; use it with `required: true` |
 
-A rule that decides **itself** whether the field is required ("required if the
-account is a company") must run on empty values: declare
-`readonly validateWhenEmpty = true`, and the value it receives may be
+A rule that decides **itself** whether the field is required ("required if
+the account is a business account") must run on empty values: declare
+`readonly validateWhenEmpty = true`, and the value it receives can then be
 `undefined`.
 
 ## Issues: severity and code
@@ -65,33 +67,33 @@ report.warnIf(condition, "message", { code: "…" });
 ```
 
 - An **error** blocks submission. A **warning** does not.
-- The `code` is for **you**: show the message under the field, in a toast, or
-  not at all, translate it… The engine carries `severity` and `code` and never
-  decides how anything is displayed.
+- The `code` is for **you**: show the message under the field, in a toast or
+  nowhere, translate it… The engine carries `severity` and `code`, and never
+  decides how they are displayed.
 
 On the field, read them as data:
 
 | Read | Gives |
 |---|---|
-| `snapshot.errors` | blocking messages only |
+| `snapshot.errors` | the blocking messages only |
 | `snapshot.error` | the first blocking message, or `undefined` |
-| `snapshot.warnings` | non-blocking messages |
+| `snapshot.warnings` | the non-blocking messages |
 | `snapshot.issues` | every issue, with `message`, `severity` and `code` |
 
-`form.snapshot.errors` gives the blocking messages of every mounted, visible
-field, keyed by field name — and, for each list with a blocking issue, the
-messages of its rows under the list's name.
+`form.snapshot.errors` gives the blocking messages of every mounted and
+visible field, keyed by field name, and, for each list that has a blocking
+issue, the messages of its rows under the name of the list.
 
 The engine writes two messages itself: `"This field is required"`
 (`code: "required"`, replaceable with `requiredMessage`) and
 `"Validation unavailable"` (`code: "unverified"`, see
-[An interrupted pass](../model/interrupted-pass.md)). To translate them, route
-on `code`.
+[An interrupted pass](../model/interrupted-pass.md)). To translate them,
+route on `code`.
 
 ## Reading another field
 
-Declare the fields the rule reads in `watch`; the rule is re-run when **their
-value** changes.
+Declare in `watch` the fields the rule reads; the rule runs again when
+**their value** changes.
 
 ```ts
 import { IValidator, type ValidationContext, type ValidationReport } from "core-slz-form";
@@ -104,10 +106,10 @@ class SameAsPassword extends IValidator<string> {
 }
 ```
 
-Tie the rule to the field map and the read comes back typed: `Validator<Fields, string>`
-only accepts names of the map in `watch`, and `this.watched(ctx, name)` returns
-the watched field with its value type, the same way `Behavior<Fields, T>` does
-for a hand-written behavior.
+Tie the rule to the field map and the read comes back typed:
+`Validator<Fields, string>` only accepts names from the map in `watch`, and
+`this.watched(ctx, name)` returns the watched field with the type of its value,
+the same way `Behavior<Fields, T>` does for a hand-written behavior.
 
 ```ts
 import { Validator, type ValidationContext, type ValidationReport } from "core-slz-form";
@@ -122,28 +124,29 @@ class SameAsPassword extends Validator<SignupFields, string> {
 }
 ```
 
-`ctx.watched(name)` **throws** for a name not listed in `watch`. The engine
-catches that error, so nothing crashes: depending on the rule, the field gets
-an `"unverified"` issue or keeps a stale verdict, and the error is recorded in
-`form.engineErrors` — easy to miss if you never read it. See
+`ctx.watched(name)` **throws an error** for a name not listed in `watch`. The
+engine catches that error, so nothing crashes: the field gets an
+`"unverified"` issue (or the refusal of another rule), and the error is recorded
+in `form.engineErrors`, easy to miss if you never read it. See
 [Reading a watched field](dependencies.md#reading-a-watched-field).
 
 :::caution Use `ctx.watched()`, not `ctx.form.field()`
 `ctx.form.field(name)` and `ctx.form.values()` also read other fields, but
-nothing checks them against `watch` and nothing re-runs the rule when they
-change: the verdict silently goes stale. Read what you depend on with
-`ctx.watched()`.
+nothing checks them against `watch` and nothing runs the rule again when they
+change: the verdict silently goes stale. Read what you depend on
+with `ctx.watched()`.
 :::
 
-A cross-field rule shows its error on the field that carries it, and only once
-that field is touched. If `confirm` already holds a value but is untouched when
-a change to `password` makes it wrong, the form's verdict turns to `error` while
-`confirm` displays nothing — until the user reaches it, or submits. Put the rule
-on the field the user fills last, or display `form.snapshot.errors`.
+A cross-field rule shows its error on the field that carries it, and only
+once that field is touched. If `confirm` already holds a value but has not been
+touched when a change to `password` makes it wrong, the verdict of the form
+turns to `error` while `confirm` shows nothing, until the user reaches it, or
+submits. Put the rule on the field filled in last, or display
+`form.snapshot.errors`.
 
 ## Several validators on one field
 
-Pass an array. Each validator keeps its own rules, and their issues are added
+Pass an array. Each validator keeps its own rules, and their issues add
 up:
 
 ```ts
@@ -157,14 +160,14 @@ form.field("email", { validator: [new EmailValidator(), serverIssues] });
 serverIssues.set([{ message: "Already taken", severity: "error", code: "taken" }]);
 ```
 
-`ExternalValidator` carries issues that come from outside — typically a server
-response. `set()` applies them right away, even though the value did not
-change; they are **cleared as soon as the value changes**, because a server
+`ExternalValidator` carries issues that come from outside, typically a
+server response. `set()` applies them right away, even if the value has not
+changed; they are **cleared as soon as the value changes**, because a server
 error is about what was sent, not about what the user is now fixing.
 `clear()` removes them by hand.
 
-Only `severity: "error"` blocks. If your server uses other words, map them to
-`"error"` or `"warning"` before calling `set()`.
+Only `severity: "error"` blocks. If your server uses other words, map them
+to `"error"` or `"warning"` before you call `set()`.
 
 ## Waiting before validating
 
@@ -174,24 +177,26 @@ import { DebouncedValidator } from "core-slz-form";
 new DebouncedValidator(new UsernameValidator(), 400);
 ```
 
-`UsernameValidator` stands for any rule of yours — typically one that asks the
-server whether the name is free. `DebouncedValidator` waits until the user stops
-typing for 400 ms before running the rule it wraps. The field is `loading` from
-the first keystroke. Leaving the field or submitting runs the waiting rule
-immediately, so a form submitted within the 400 ms is never judged on a stale
-verdict. `required` is not delayed.
+`UsernameValidator` stands for any of your rules, typically a rule that asks
+the server whether the name is free. `DebouncedValidator` waits until the user
+has stopped typing for 400 ms before it runs the rule it wraps. The field is
+`loading` from the first keystroke. Leaving the field or submitting runs the
+waiting rule right away: a form submitted within the 400 ms is never judged on
+a stale verdict. `required` is not delayed.
 
-:::tip Two kinds of debounce
+:::tip Two kinds of delay
 `DebouncedValidator` delays a validator, which **judges** a value. The
 `debounce` option of `lookup` and `loadOptions` delays a behavior, which
-**writes** a value or options. One cannot replace the other.
+**writes** a value or options. One does not replace the other.
 :::
 
 ## When a rule crashes
 
-If an `async` rule rejects, or a rule inside an array of two or more
-validators throws, the field gets a blocking `"unverified"` issue (or another
-rule's refusal) — not `valid`, not the previous verdict. A plain synchronous
-rule that throws currently **keeps its previous verdict**, and the value can be
-submitted: that is a known gap, with its workaround, in
+When a rule throws an error, the validation pass is interrupted. This holds
+for a synchronous or `async` rule (a rejected promise), alone or in an array of
+validators. The field then gets the blocking `"unverified"` issue (message:
+`"Validation unavailable"`), or the refusal another rule already gave in the
+pass. It gets neither `valid` nor the previous verdict. The failure is recorded
+in `form.engineErrors`, with `scope: "validator"` and the name of the rule. To
+let the value through when a check is unavailable, see
 [An interrupted pass is not a verdict](../model/interrupted-pass.md).
