@@ -27,6 +27,7 @@ const sidebars: SidebarsConfig = {
             collapsed: false,
             items: [
                 "model/flags",
+                "model/interfield-relations",
                 "model/behavior-and-validator",
                 "model/interrupted-pass",
                 "model/a-row-is-a-form",
