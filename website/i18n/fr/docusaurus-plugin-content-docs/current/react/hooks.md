@@ -15,7 +15,7 @@ description: useField, useForm et useFieldArray — ce qu'ils prennent, ce qu'il
 | `useFieldArray(name)` | les lignes d'une liste : `rows`, `append`, `remove`, `move`, `clear` |
 | `useFieldOn(form, params)` | `useField` pour un formulaire que vous passez — sert aux champs d'une [ligne](./lists.md) |
 | `useFieldArrayOn(form, name)` | `useFieldArray` pour un formulaire que vous passez — une liste imbriquée dans une ligne |
-| `hooksForRegister<Forms>(register)` | rend `formOf` et `useFieldOf`, liés à un `FormRegister` et typés par la map des formulaires de l'application |
+| `hooksForRegister(register)` | rend `formOf` et `useFieldOf`, liés à un `FormRegister` et typés par la map des formulaires que le registre déclare |
 
 ## `useField`
 
@@ -136,26 +136,31 @@ exemple :
 // src/form/register.ts
 import { FormRegister } from "core-slz-form";
 
-export const register = new FormRegister({ values: [signupForm, invoiceForm] });
+export type Forms = { signup: SignupFields; invoice: InvoiceFields };
+
+export const register = new FormRegister<Forms>({ values: [signupForm, invoiceForm] });
 ```
 
-Le registre rend `names()`, `get(name)`, `require(name)`, `snapshots()` et
-`listen(callback)`.
+`Forms` est la map des formulaires de l'application. Chaque clé est le nom d'un
+formulaire enregistré, et sa valeur est la map de champs de ce formulaire. Le
+registre rend `names()`, `get(name)`, `require(name)`, `formOf(name)`,
+`snapshots()` et `listen(callback)`. `get`, `require` et `formOf` rendent le
+formulaire typé par sa map : `register.require("signup").field("email")`
+compile, et `register.require("signup").field("typo")` ne compile pas.
 
-:::caution Écart connu : le registre n'est pas typé par la map de champs
-`register.get(name)` et `register.require(name)` rendent un formulaire dont la
-map de champs est perdue : `.field("email")` dessus ne compile pas. Utilisez le
-registre pour lister les formulaires et lire leurs snapshots ; pour travailler
-avec les champs d'un formulaire par son nom, passez par `hooksForRegister`
-ci-dessous.
-:::
+`formOf` est lié au registre : le module du registre peut donc l'exporter une
+fois. Sans React, cette ligne vous donne l'accesseur typé depuis le cœur :
+
+```ts
+export const { formOf } = register;
+```
 
 ## `hooksForRegister` {#hooksforregister}
 
 Pour les composants de champ qui reçoivent le **nom du formulaire** en props —
 `<TextField form="address" name="postcode" />` — et n'importent jamais une
-instance. Déclarez la map des formulaires une fois, à côté du registre, et
-liez-y les helpers :
+instance. Déclarez le registre avec sa map des formulaires, puis liez-y les
+helpers. Les helpers lisent la map dans le registre :
 
 ```ts
 // src/form/register.ts
@@ -164,13 +169,16 @@ import { hooksForRegister } from "react-slz-form";
 
 export type Forms = { address: AddressFields; order: OrderFields };
 
-export const register = new FormRegister({ values: [addressForm, orderForm] });
-export const { formOf, useFieldOf } = hooksForRegister<Forms>(register);
+export const register = new FormRegister<Forms>({ values: [addressForm, orderForm] });
+export const { formOf, useFieldOf } = hooksForRegister(register);
 ```
+
+Un registre déclaré sans sa map marche toujours avec la forme explicite
+`hooksForRegister<Forms>(register)`.
 
 | Membre | Ce que c'est |
 |---|---|
-| `formOf(name)` | le formulaire enregistré sous ce nom, typé par sa map : `formOf("address").field("postcode")` compile, `formOf("adress")` non |
+| `formOf(name)` | le `formOf` du registre lui-même : le formulaire enregistré sous ce nom, typé par sa map. `formOf("address").field("postcode")` compile, `formOf("adress")` non |
 | `useFieldOf(form, params)` | `useField` sur le formulaire de ce nom — `form` est vérifié contre `Forms`, `name` contre la map de ce formulaire, la valeur et le meta en découlent |
 
 ```tsx

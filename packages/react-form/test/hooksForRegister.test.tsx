@@ -12,8 +12,8 @@ type Forms = { address: AddressFields; order: OrderFields };
 function setup() {
     const addressForm = new FormController<AddressFields>({ name: "address" });
     const orderForm = new FormController<OrderFields>({ name: "order" });
-    const register = new FormRegister({ values: [addressForm, orderForm] });
-    return { addressForm, orderForm, register, ...hooksForRegister<Forms>(register) };
+    const register = new FormRegister<Forms>({ values: [addressForm, orderForm] });
+    return { addressForm, orderForm, register, ...hooksForRegister(register) };
 }
 
 describe("hooksForRegister", () => {
@@ -37,9 +37,45 @@ describe("hooksForRegister", () => {
         expect(wrong).toBeTypeOf("function");
     });
 
+    it("formOf est celui du registre", () => {
+        const { register, formOf } = setup();
+
+        expect(formOf).toBe(register.formOf);
+    });
+
+    it("la forme explicite accepte un registre déclaré sans map", () => {
+        const addressForm = new FormController<AddressFields>({ name: "address" });
+        const untypedRegister = new FormRegister({ values: [addressForm] });
+        const { formOf } = hooksForRegister<Forms>(untypedRegister);
+
+        expect(formOf("address")).toBe(addressForm);
+        expect(formOf("address").field("postcode", {}).name).toBe("postcode");
+
+        // vérifié par le compilateur, jamais exécuté
+        function wrong(): void {
+            // @ts-expect-error — "street" n'est pas un champ de AddressFields
+            formOf("address").field("street", {});
+            // @ts-expect-error — "nope" n'est pas un formulaire de Forms
+            formOf("nope");
+        }
+        expect(wrong).toBeTypeOf("function");
+    });
+
+    it("la forme explicite refuse un registre déclaré avec une autre map", () => {
+        type OtherForms = { signup: { email: string } };
+        const otherRegister = new FormRegister<OtherForms>({ values: [] });
+
+        // vérifié par le compilateur, jamais exécuté
+        function wrong(): void {
+            // @ts-expect-error — OtherForms n'est pas Forms
+            hooksForRegister<Forms>(otherRegister);
+        }
+        expect(wrong).toBeTypeOf("function");
+    });
+
     it("formOf échoue bruyamment sur un nom déclaré dans la map mais absent du registre", () => {
-        const register = new FormRegister({ values: [] });
-        const { formOf } = hooksForRegister<Forms>(register);
+        const register = new FormRegister<Forms>({ values: [] });
+        const { formOf } = hooksForRegister(register);
 
         expect(() => formOf("address")).toThrow(/Unknown form "address"/);
     });

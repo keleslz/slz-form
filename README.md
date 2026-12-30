@@ -88,8 +88,8 @@ type Forms = { address: AddressFields };
 
 // The form and the register, then the typed hooks derived from them.
 export const addressForm = new FormController<AddressFields>({ name: "address" });
-export const register = new FormRegister({ values: [addressForm] });
-export const { formOf, useFieldOf } = hooksForRegister<Forms>(register);
+export const register = new FormRegister<Forms>({ values: [addressForm] });
+export const { formOf, useFieldOf } = hooksForRegister(register);
 
 // The rule: the only source of validity.
 export class PostcodeValidator extends IValidator<string> {

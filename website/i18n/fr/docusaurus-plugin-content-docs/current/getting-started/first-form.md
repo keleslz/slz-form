@@ -99,15 +99,16 @@ numériques :
 
 Le prix : ajouter un champ coûte une ligne dans la map en plus de celle dans la
 vue. En échange, noms de champs, valeurs et callbacks des helpers sont typés
-**sans aucun `as`**. Trois endroits ne sont pas typés par la map — deux que vous
-gérez sans cast, un que vous évitez pour l'instant. `form.values()` est un
+**sans aucun `as`**. Deux endroits ne sont pas typés par la map, et vous les
+gérez tous les deux sans cast. `form.values()` est un
 `Record<string, unknown>` : lisez une valeur typée avec `form.get(name)`
 ([Soumettre un formulaire](../guides/submit.md#what-you-send-formvalues)). Une
 valeur lue avec `ctx.watched()` est `unknown` : affinez-la
 ([Champs répétables](../guides/repeatable-fields.md#a-rule-about-the-whole-list)).
-Et un formulaire pris dans le `FormRegister` n'est pas typé — un écart connu
-du registre lui-même ; pour travailler avec les champs d'un formulaire par son
-nom, passez par `hooksForRegister` ([Les hooks](../react/hooks.md#hooksforregister)).
+Un formulaire pris dans le `FormRegister` garde sa map. Déclarez le registre
+avec la map des formulaires de l'application, `new FormRegister<Forms>(...)`,
+et `formOf(name)` rend le formulaire typé
+([Les hooks](../react/hooks.md#the-register-is-a-module-level-object)).
 
 ## Les behaviors prêts à l'emploi {#the-ready-made-behaviors}
 
@@ -172,7 +173,8 @@ façons, de la classe complète jusqu'au helper.
 ## Le modèle en trente secondes
 
 - **`FormRegister`** — tous les formulaires de l'application, réunis en un seul
-  endroit (facultatif).
+  endroit (facultatif). Il est typé par la map des formulaires et expose
+  `formOf(name)`.
   - **`FormController`** — un formulaire : crée ses champs, rassemble leurs
     valeurs, contrôle la soumission.
     - **graphe de dépendances** — qui observe qui ; un cycle est refusé à la

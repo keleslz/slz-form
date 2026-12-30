@@ -5,3 +5,6 @@ export { useFieldOn } from "./useField";
 export type { UseFieldParams, UseFieldResult } from "./useField";
 export * from "./useFieldArray";
 export * from "./hooksForRegister";
+// La map des formulaires vit dans le cœur, avec le registre qu'elle type ;
+// elle reste importable depuis l'adaptateur.
+export type { FormsShape } from "core-slz-form";

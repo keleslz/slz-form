@@ -48,7 +48,8 @@ export interface UseFormResult {
  * répété sur chaque champ de la vue.
  *
  * Aucun provider ni contexte : le formulaire est capturé ici. Pour adresser un
- * formulaire par son nom depuis un composant générique, passer par `hooksForRegister`.
+ * formulaire par son nom depuis un composant générique, passer par `hooksForRegister`,
+ * ou par le `formOf` du registre hors React.
  */
 export function hooksFor<TFields extends FieldsShape>(form: FormController<TFields>) {
     type Name = Extract<keyof TFields, string>;
