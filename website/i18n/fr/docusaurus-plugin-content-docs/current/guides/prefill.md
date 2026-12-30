@@ -2,7 +2,7 @@
 id: prefill
 title: Préremplir un champ
 sidebar_position: 1
-description: Remplir un champ depuis une API à son montage — écrit de trois façons, de la classe de behavior complète jusqu'au helper typé.
+description: Pour remplir un champ depuis une API quand il apparaît, branchez-lui un behavior de préremplissage.
 ---
 
 # Préremplir un champ
@@ -11,7 +11,7 @@ Pour remplir un champ depuis une API quand il apparaît, branchez-lui un
 **behavior de préremplissage**. Voici le même besoin écrit de trois façons, de
 la plus explicite à la plus courte. Les trois remplissent le champ de la même façon.
 
-## 1. Une classe de behavior
+## 1. Une classe de behavior {#1-a-behavior-class}
 
 Vous écrivez tout vous-même. Utile pour voir ce que fait le moteur, et point de
 départ quand un behavior sort des sentiers battus.
@@ -52,7 +52,7 @@ during the call   pristine, loading, locked, mounted
 after the call    pristine, idle, mounted          ← value set, field still pristine
 ```
 
-Trois choses à retenir :
+Quatre choses à retenir :
 
 - **Le champ reste `pristine`.** `ctx.setValue` ne marque pas le champ touché :
   une valeur venue d'une API n'est pas une action de l'utilisateur.
@@ -68,7 +68,7 @@ Trois choses à retenir :
   `watch` comme champ de classe (`override readonly watch = ["country"] as const`),
   jamais comme accesseur.
 
-## 2. Le même behavior, avec un validator
+## 2. Le même behavior, avec un validator {#2-the-same-behavior-with-a-validator}
 
 Ajoutez une règle. Rien ne change côté behavior : le behavior **écrit** la
 valeur, le validator la **juge**, et ils ne se gênent pas. Le champ ci-dessous
@@ -99,11 +99,11 @@ they fix it         valid, idle, mounted, required, touched
 ```
 
 **Une valeur préremplie n'affiche jamais d'erreur d'elle-même.** Le validator la
-juge bien — `field.snapshot.errors` est rempli, et le verdict du formulaire en
-tient compte —, mais le champ reste `pristine` jusqu'à ce que l'utilisateur le
+juge bien, `field.snapshot.errors` est rempli, et le verdict du formulaire en
+tient compte, mais le champ reste `pristine` jusqu'à ce que l'utilisateur le
 touche, ou que `submit()` touche tous les champs.
 
-## 3. Le helper typé
+## 3. Le helper typé {#3-the-typed-helper}
 
 Le cas courant, en quelques lignes. `prefill` vient de `behaviorsFor(form)` : le
 nom du champ et le type de la valeur sont vérifiés contre la map de champs. Là
@@ -146,7 +146,7 @@ prefill({ field: "mileage", fetch: async () => "not a number" });
 // Type 'Promise<"not a number">' is not assignable to type 'Promise<number | undefined>'
 ```
 
-## Bon à savoir
+## Bon à savoir {#good-to-know}
 
 - **`reset()` relance le prefill.** `field.reset()` et `form.reset()` rejouent
   `onMount` : l'API est rappelée, et sa réponse écrase la valeur restaurée.

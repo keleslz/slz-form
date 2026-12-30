@@ -2,7 +2,7 @@
 id: prefill
 title: Prefill a field
 sidebar_position: 1
-description: Fill a field from an API when it mounts — written three ways, from a full behavior class down to the typed helper.
+description: To fill a field from an API when it appears, attach a prefill behavior.
 ---
 
 # Prefill a field
@@ -14,7 +14,7 @@ shortest. All three fill the field the same way.
 ## 1. A behavior class
 
 You write everything yourself. Useful to see what the engine does, and the
-starting point when a behavior goes off the beaten path.
+starting point when a behavior does something unusual.
 
 ```ts
 import { Behavior, FormController, type BehaviorContext, type BehaviorState } from "core-slz-form";
@@ -52,7 +52,7 @@ during the call   pristine, loading, locked, mounted
 after the call    pristine, idle, mounted          ← value set, field still pristine
 ```
 
-Three things to remember:
+Four things to remember:
 
 - **The field stays `pristine`.** `ctx.setValue` does not mark the field
   touched: a value from an API is not something the user did.
@@ -99,7 +99,7 @@ they fix it         valid, idle, mounted, required, touched
 ```
 
 **A prefilled value never shows an error by itself.** The validator does judge
-it — `field.snapshot.errors` is filled, and the form's verdict counts it — but
+it, `field.snapshot.errors` is filled, and the form's verdict counts it, but
 the field stays `pristine` until the user touches it, or until `submit()`
 touches every field.
 
@@ -153,6 +153,6 @@ prefill({ field: "mileage", fetch: async () => "not a number" });
   restored value.
 - **Loading a record into a form that is already on screen** is not a prefill:
   write each value with `field.update({ value })`. It does not mark the field
-  touched. It does fire the field's `onChange` behaviors.
+  touched, but it fires the field's `onChange` behaviors.
 - **The value lands after the field mounts.** A behavior that reads the value in
   its own `onMount` sees it empty.
