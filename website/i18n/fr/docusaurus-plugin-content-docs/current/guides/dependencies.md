@@ -2,13 +2,13 @@
 id: dependencies
 title: Dépendances déclarées
 sidebar_position: 4
-description: Faire réagir un champ à un autre — sa valeur, son verdict ou son chargement — en le déclarant dans watch, sans jamais lui écrire.
+description: Quand un champ doit réagir à un autre, le behavior ou le validator liste cet autre champ dans watch.
 ---
 
 # Dépendances déclarées
 
-Quand un champ doit réagir à un autre — recharger ses options quand `brand`
-change, se verrouiller tant que `postcode` n'est pas valide —, le behavior ou le
+Quand un champ doit réagir à un autre, recharger ses options quand `brand`
+change, se verrouiller tant que `postcode` n'est pas valide, le behavior ou le
 validator liste cet autre champ dans `watch`. Le moteur le rappelle alors chaque
 fois que le champ observé change.
 
@@ -22,10 +22,10 @@ form.field("city", { behaviors: [lockUntilValid({ watch: ["postcode"] })] });
 
 Le moteur construit le graphe de qui observe qui à la création de chaque champ.
 Un **cycle** (`a` observe `b`, `b` observe `a`) ou un champ qui s'observe
-lui-même est **refusé sur-le-champ** — `form.field()` lève une erreur — au lieu
+lui-même est **refusé sur-le-champ**, `form.field()` lève une erreur, au lieu
 d'être découvert plus tard en boucle infinie.
 
-## C'est le champ qui reçoit qui travaille
+## C'est le champ qui reçoit qui travaille {#the-receiving-side-does-the-work}
 
 Un champ peut lire les autres ; il ne peut **jamais** en écrire un. Pour vider
 `region` quand `country` change, le behavior se pose sur `region` et observe
@@ -47,7 +47,7 @@ behavior. C'est ce qui garde le graphe prévisible : si un champ pouvait écrire
 chez ses voisins, l'ordre d'exécution des behaviors deviendrait visible, et deux
 behaviors pourraient s'écraser mutuellement sans qu'aucun ait tort.
 
-## Ce qui réveille un behavior
+## Ce qui réveille un behavior {#what-wakes-a-behavior-up}
 
 Un nom seul réveille le behavior quand la **valeur** du champ observé change :
 
@@ -55,7 +55,7 @@ Un nom seul réveille le behavior quand la **valeur** du champ observé change :
 { watch: ["postcode"] }                                   // same as on: ["value"]
 ```
 
-C'est le défaut, et c'est voulu : toucher ou revalider `postcode` ne rejoue pas
+C'est le réglage par défaut, et c'est voulu : toucher ou revalider `postcode` ne rejoue pas
 les appels réseau des behaviors qui l'observent. Pour réagir à autre chose,
 nommez-le :
 
@@ -66,7 +66,7 @@ nommez-le :
 ```
 
 `onDependencyChanged(ctx, dependency)` reçoit alors une vue **en lecture seule**
-du champ observé — `dependency.name`, `dependency.value`,
+du champ observé, `dependency.name`, `dependency.value`,
 `dependency.errors`, `dependency.hasFlag(...)` :
 
 ```ts
@@ -84,11 +84,15 @@ resterait déverrouillé jusqu'au premier changement de `country`.
 Le `watch` d'un validator est une simple liste de noms : la règle est relancée
 quand la **valeur** de l'un de ces champs change.
 
-Une liste déclarée avec `FieldArray` s'observe sur sa **valeur** seulement : le
-tableau des valeurs de ses lignes, qui change quand la valeur d'une ligne change
-ou qu'une ligne est ajoutée, déplacée ou retirée. Aujourd'hui, une liste ne
-notifie jamais sa validité ni son activité : `on: ["validity"]` et
-`on: ["activity"]` ne se déclenchent jamais pour une liste.
+Une liste déclarée avec `FieldArray` s'observe comme un champ. Sa **valeur** est
+le tableau des valeurs de ses lignes, qui change quand la valeur d'une ligne
+change ou qu'une ligne est ajoutée, déplacée ou retirée. Sa **validité** est le
+verdict de toutes ses lignes (`valid` ou `error`, jamais `pristine`), et son
+**activité** vaut `loading` tant qu'une ligne travaille : `on: ["validity"]` et
+`on: ["activity"]` se déclenchent quand elles changent. Les lignes sont
+revalidées à la soumission du formulaire : quand la validation d'une ligne est
+asynchrone, un observateur de l'activité de la liste se déclenche aussi pendant
+`submit()`.
 
 ## Lire un champ observé {#reading-a-watched-field}
 
@@ -107,16 +111,14 @@ aujourd'hui dépend de l'endroit (voir [Les erreurs du moteur](engine-errors.md)
 - dans un validator qui fait partie d'un tableau d'au moins deux : comme
   `guard-violation`, et le champ reçoit le constat bloquant `"unverified"`
   (ou le refus d'un autre membre) ;
-- dans tout autre validator : c'est une règle qui lève. Si la règle est `async`,
-  le champ reçoit `"unverified"` et l'enregistrement porte `scope: "validator"`,
-  `kind: "hook-error"` et le nom de la règle. Sinon, le champ garde aujourd'hui
-  son verdict précédent, et l'enregistrement porte `scope: "behavior"`,
-  `kind: "hook-error"` et aucun `rule` — voir
-  [l'écart connu](../model/interrupted-pass.md).
+- dans tout autre validator : c'est une règle qui lève, synchrone ou `async`.
+  Le champ reçoit `"unverified"` (ou le refus d'une autre règle), et
+  l'enregistrement porte `scope: "validator"`, `kind: "hook-error"` et le nom
+  de la règle, voir [Une passe interrompue](../model/interrupted-pass.md).
 
 :::caution `ctx.form` n'est pas vérifié
 `ctx.form.field(name)` et `ctx.form.values()` peuvent lire **n'importe quel**
-champ, sans `watch` et sans erreur — et rien ne rappelle votre code quand ce que
+champ, sans `watch` et sans erreur, et rien ne rappelle votre code quand ce que
 vous avez lu change. Lire une dépendance de cette façon donne un résultat qui se
 périme sans bruit. Utilisez `ctx.watched()` pour tout ce dont vous dépendez.
 :::
@@ -124,7 +126,7 @@ périme sans bruit. Utilisez `ctx.watched()` pour tout ce dont vous dépendez.
 ## Un formulaire, un graphe {#one-form-one-graph}
 
 `watch` ne voit que les champs du même formulaire. Un champ d'un autre
-formulaire, ou — dans une [ligne](../model/a-row-is-a-form.md) — un champ du
+formulaire, ou, dans une [ligne](../model/a-row-is-a-form.md), un champ du
 formulaire parent, ne peut pas être observé.
 
 Limite actuelle : une chaîne synchrone de plus de 50 maillons
