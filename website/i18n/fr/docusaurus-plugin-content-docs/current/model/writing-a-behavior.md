@@ -75,7 +75,7 @@ Un behavior ne garde aucun état de champ dans son instance : la même instance 
 
 ## Ce qu'un behavior ne fait pas {#what-a-behavior-does-not-do}
 
-- **Il ne juge pas la validité.** C'est le validator, seul : [pourquoi la validité n'est pas partagée](./behavior-and-validator.md#pourquoi-la-validité-nest-pas-partagée).
+- **Il ne juge pas la validité.** C'est le validator, seul : [pourquoi la validité n'est pas partagée](./behavior-and-validator.md#why-validity-is-not-shared).
 - **Il n'écrit pas les autres champs.** Il les lit par `ctx.watched`, après les avoir déclarés dans `watch` ; c'est le champ qui reçoit qui réagit.
 - **Il ne connaît pas la vue.** Ni libellé, ni couleur, ni spinner : il pose des flags, la vue décide quoi en faire.
 - **Il ne se trompe pas en silence.** Un `fetch` qui échoue n'est pas une erreur de saisie : il est enregistré dans `field.failures`, avec le flag `failed`, et dans `form.engineErrors` s'il n'a pas été rattrapé : [Les erreurs du moteur](../guides/engine-errors.md).
