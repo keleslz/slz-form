@@ -31,11 +31,14 @@ permissions:
   pages: write
   id-token: write
 
-# Un déploiement à la fois, et on ne coupe pas celui qui est en cours : une
-# publication interrompue laisse le site dans un état à moitié écrit.
+# Sur master : un déploiement à la fois, et on ne coupe pas celui qui est en
+# cours, une publication interrompue laisse le site dans un état à moitié écrit.
+# Sur une pull request : un groupe par branche. GitHub ne garde qu'un run en
+# attente par groupe : avec un groupe unique, dix PR ouvertes à la suite
+# annulaient neuf builds, et leur check restait gris.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('docs-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
